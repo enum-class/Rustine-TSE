@@ -1,6 +1,10 @@
 %%%%%Package List%%%%%
-\usepackage[noadjust]{cite}
-\pagestyle{plain}
+% IEEE Computer Society journals (incl. TSE) do not compress citation ranges.
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage[noadjust]{cite}
+\fi
 \usepackage{microtype}% Recommended, but optional, packages for figures and better typesetting
 \let\Bbbk\relax
 \usepackage{amsmath,amssymb,amsfonts}
@@ -63,8 +67,6 @@
 }
 \newcommand*\rot{\multicolumn{1}{R{30}{1em}}}% no optional argument here, please!
 
-\setlength{\textfloatsep}{6pt}
-\setlength{\skip\footins}{4pt} 
 
 \newcommand{\codefont}{\fontsize{6}{7}\selectfont}
 

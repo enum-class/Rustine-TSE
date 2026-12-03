@@ -1,4 +1,6 @@
-\documentclass[10pt,conference]{IEEEtran}
+% IEEE Transactions on Software Engineering (TSE) uses the IEEE Computer
+% Society journal format: IEEEtran with the `journal' and `compsoc' options.
+\documentclass[10pt,journal,compsoc]{IEEEtran}
 
 \input{macros}
 
@@ -6,13 +8,35 @@
 
 \title{Scalable Repository-Level C to Rust Translation}
 
+% Anonymized for review. For the camera-ready version, replace with e.g.:
+% \author{First~Author,~\IEEEmembership{Member,~IEEE,}
+%         Second~Author,
+%         and~Third~Author,~\IEEEmembership{Senior~Member,~IEEE}% <-this % stops a space
+% \IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The authors are with the
+% Department of Computer Science, University Name, City, State, ZIP, Country.\protect\\
+% E-mail: \{first, second, third\}@university.edu}% <-this % stops an unwanted space
+% \thanks{Manuscript received Month DD, YYYY; revised Month DD, YYYY.}}
 \author{}
 
-\maketitle
+% Running headers: journal name on even pages, short author list and title on odd pages.
+\markboth{IEEE Transactions on Software Engineering,~Vol.~XX, No.~X, Month~2026}%
+{Anonymous \MakeLowercase{\textit{et al.}}: Scalable Repository-Level C to Rust Translation}
 
+\IEEEtitleabstractindextext{%
 \begin{abstract}
 This paper proposes \approach for effective and efficient repository-level C to idiomatic Rust translation. \approach benefits from a novel algorithm to resolve \emph{pointer arithmetic} prior to translation, and tackles challenging corner cases through \emph{adaptive in-context example generation and retrieval}. \approach employs a \emph{two-tier prompting strategy} to affordably scale translations to real-world repositories. Evaluating on a diverse set of $22$ C programs, \approach can automatically generate fully compilable, buildable, and runnable Rust code with no non-assertion crashes. The translations pass $89.5\%$ of \num{1301516} assertions, given tests with an average function/line coverage of $81.5\%$/$80.1\%$. The average translation cost by \approach is $\$0.83$ (min=$\$0.26$, max=$\$5.91$). Compared to nine other techniques, \approach translations are safer (fewer raw pointers, pointer arithmetic, and unsafe constructs), more idiomatic (fewer Rust linter violations), and more readable. None of the prior translation-from-scratch techniques (neurosymbolic or agentic) can automatically achieve 100\% compilation, even on the smallest projects, using the same LLMs as \approach. Using stronger models, \approach still outperforms alternative approaches with considerably lower cost.
 \end{abstract}
+
+\begin{IEEEkeywords}
+C to Rust translation, code translation, large language models, program analysis, pointer arithmetic, memory safety, software migration.
+\end{IEEEkeywords}}
+
+\maketitle
+
+% Places the abstract and index terms below the title block, as in compsoc journals.
+\IEEEdisplaynontitleabstractindextext
+
+\IEEEpeerreviewmaketitle
 
 \input{Sections/Introduction}
 \input{Sections/Approach}
@@ -23,10 +47,25 @@ This paper proposes \approach for effective and efficient repository-level C to 
 \section{Data Availability}
 \label{sec:data-availability}
 The artifacts of this paper are publicly available at \cite{website}.
-%\bibliographystyle{ACM-Reference-Format}
-%\bibliography{sample-base}
+
+% Uncomment for the camera-ready version.
+% \ifCLASSOPTIONcompsoc
+%   \section*{Acknowledgments}
+% \else
+%   \section*{Acknowledgment}
+% \fi
+% The authors would like to thank ...
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
+
+% Author biographies are required for the final TSE version; uncomment and fill in.
+% \begin{IEEEbiographynophoto}{First Author}
+% Biography text here.
+% \end{IEEEbiographynophoto}
+%
+% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Figures/author1.jpg}}]{Second Author}
+% Biography text here.
+% \end{IEEEbiography}
 
 \end{document}
