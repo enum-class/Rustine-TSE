@@ -1,0 +1,90 @@
+\caption{\small{\approach Translation Loop}}
+    \label{alg:main-loop}
+    \SetKwInOut{Input}{Inputs}
+    \SetKwInOut{Output}{Output}
+    \SetKwProg{Fn}{Function}{}{}
+    \SetKw{Return}{return}
+
+    \Input{Translation Unit $TU$, Base Model $M$, Reasoning Model $R$, Max Attempts $A_{max}$, Base Attempts $A_{base}$, Reasoning Attempts $A_{reason}$, ICL Pool $\mathcal{I}$}
+    \Output{Rust Translation $T$}
+
+    $T, compOut \gets \emptyset$;\quad $a \gets 0$\;
+    \While{$a < A_{max}$}{%
+      \For{$k \gets 1$ \KwTo $\min(A_{base}, A_{max}-a)$}{%
+        $T, compOut \gets$ \textsc{Translate($M, TU, compOut, ICL_f$)};\quad $a \gets a+1$\;
+        \lIf{\textsc{IsCompilable($compOut$)}}{\Return $T$}
+      }
+      \For{$k \gets 1$ \KwTo $\min(A_{reason}, A_{max}-a)$}{%
+        $ICL_{TU} \gets$ \textsc{RetrieveGenerateICL($\mathcal{I}, TU, compOut$)}\;
+        $T, compOut \gets$ \textsc{Translate($R, TU, compOut, ICL_{TU}$)};\quad $a \gets a+1$\;
+        \lIf{\textsc{IsCompilable($compOut$)}}{\Return $T$}
+      }
+    }
+    \Return $T$\;
+    \BlankLine
+    \Fn{\textsc{Translate($LLM, TU, compOut, ICL$)}}{
+        $prompt \gets$ \textsc{GeneratePrompt($TU, compOut, ICL$)}\;
+        $T \gets$ \textsc{TranslateUnit($LLM, prompt$)}\;
+        $compOut \gets$ \textsc{CompilationCheck($T$)}\;
+        \Return $T, compOut$\;
+    }
+% \caption{\small{\approach Translation Loop}}
+%     \label{alg:main-loop}
+%     \SetKwProg{Fn}{Function}{}{}
+%     \SetKwInOut{Input}{Inputs}
+%     \SetKwInOut{Output}{Output}
+%     \SetKwFunction{GenPrompt}{generatePrompt}
+%     \SetKwFunction{Translate}{translateFragment}
+%     \SetKwFunction{Compile}{compileCheck}
+%     \SetKwFunction{HasUnres}{hasUnresolvedImports}
+%     \SetKwFunction{FixImports}{fixImports}
+%     \SetKwFunction{RetrieveICL}{\textsc{retrieveICL}}
+%     %\SetKwFunction{Fix}{fix}
+%     \SetKwFunction{Fix}{Translate}
+%     \SetKw{Return}{return}
+    
+%     \Input{Translation Unit $TU$, Base Model $M$, Reasoning Model $R$, Max Attempts $A_{max}$, Base Attempts $A_{base}$, Reasoning Attempts $A_{reason}$, ICL Pool $\mathcal{I}$}
+%     \Output{Rust Translation $T$}
+    
+%     $T, compOut$ $\gets \emptyset$; 
+    
+%     \For{$i \gets 1$ \KwTo $A_{max}$}{%
+%       \For{$k \gets 1$ \KwTo $A_{base}$}{%
+%         $T, compOut \gets$ \textsc{Translate($M, TU, compOut, ICL_f$)}\;
+%         \If{\textsc{IsCompilable($compOut$)}}
+%         {
+%             \Return $T$;
+%         }
+%       }
+%       \For{$k \gets 1$ \KwTo $A_{reason}$}{%
+%         $ICL_{TU}$ $\gets$ \textsc{RetrieveGenerateICL($\mathcal{I}, TU, compOut$)}\;
+%         $T, compOut \gets$ \textsc{Translate($R, TU, compOut, ICL_{TU}$)}\;
+%         \If{\textsc{IsCompilable($compOut$)}}
+%         {
+%             \Return $T$;
+%         }
+%       }
+%     }
+%     \Return $T$;
+    
+%     \BlankLine
+
+%     \Fn{\textsc{Translate($LLM, TU, compOut, ICL$)}}{
+%         $prompt \gets$ \textsc{GeneratePrompt($TU, compOut, ICL$)}\;
+%         $T \gets$ \textsc{TranslateUnit($LLM, prompt$)}\;
+%         $compOut \gets$ \textsc{CompilationCheck($T$)}\;
+%         \Return $T, compOut$\;
+%     }
+
+%     \begin{comment}
+%     \BlankLine
+%     \textbf{Auxiliary:} \textsc{RetrieveGenerateICL($\mathcal{I}, TU, compOut$)}
+%     \Begin{
+%       $E \gets \text{ErrorCodes}(compOut)$\;
+%       $\mathcal{C} \gets \{x \in \mathcal{I} \mid \text{ErrorCodes}(x)\cap E \neq \varnothing\}$\;
+%       \For{$x \in \mathcal{C}$}{
+%         $\mathrm{score}(x) \gets \mathrm{Sim}(\mathrm{Emb}(TU), \mathrm{Emb}(x))$\;
+%       }
+%       \Return $\arg\max_{x \in \mathcal{C}} \mathrm{score}(x)$\;
+%     }
+%     \end{comment}

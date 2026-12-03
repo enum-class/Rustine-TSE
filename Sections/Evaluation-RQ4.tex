@@ -1,0 +1,259 @@
+%\vspace{-5pt}
+\subsection{RQ4. Translation Bugs}
+\label{subsec:rq-taxonomy}
+
+%We discuss examples of translation bugs due to improper treatment of \emph{dynamic memory management}, \emph{global variables}, and \emph{Rust APIs}, which that were resolved through automated or manual debugging. 
+
+\subsubsection{Dynamic Memory Management}
+
+Manual dynamic memory management in C is unavoidable.
+%due to the absence of high-level abstractions. 
+In complex cases,  
+%Developers must explicitly track allocation sizes, alignments, and pointer validity. \approach often mimics this low-level pattern in translations. Due to the inherent complexity, 
+translations may have pointer lifetimes after reallocation or fail to update references to the data.
+The code below is an example,
+%from \emph{buffer} project, 
+where the C code uses \texttt{\small{realloc}} to double the size of a dynamically growing buffer. \approach follows the same pattern, but fails to correctly handle memory alignment and pointer validity across the program.
+%Due to the complexity of Rust’s memory management mechanisms, automated debugging cannot fix the issue. 
+%The developer resolved the issue by replacing 
+The fix replaces raw pointers and \texttt{realloc} with \texttt{\small{Vec<T>}} directly in the struct layout, eliminating 
+%the need for 
+manual memory management.
+
+\vspace{4pt}
+\input{Listings/dyn}
+\vspace{4pt}
+
+\begin{figure}[t]
+  \centering
+  %\vspace{-20pt}
+  \includegraphics[width=0.9\linewidth]{Figures/iclflow.pdf}
+  %\vspace{-10pt}
+  \caption{
+  The lifetime of translation units through rounds or re-prompting. Flow width is proportional to the fraction of translation units.% following each path. 
+   Transition phases alternate between three rounds using the general LLM 
+  %($A_{base}$ attempts) 
+  and reasoning LLM}
+  %($A_{reason}$ attempts) with adaptive ICL}
+  %\vspace{-10pt}
+  \label{fig:iclflow}
+\end{figure}
+
+\begin{comment}
+When provided with sufficient context, \approach defines \texttt{\small{Vec<T>}} in struct layouts and APIs or avoids manual allocation, resulting in idiomatic, logically correct translation. However, it may struggle to translate the C memory allocation into a proper Rust equivalent, especially when Rust-specific APIs are involved. In the example below, \approach translated the C \texttt{\small{realloc}} usage to \texttt{\small{resize}}, which directly increases the vector length, resulting in a semantic mismatch and assertion failure. \approach debugging patched the bug by using \texttt{\small{reserve}}, which expands the capacity without changing the length.
+
+
+%\vspace{5pt}
+\noindent
+\input{Listings/memresize}
+\vspace{3pt}
+\end{comment}
+
+\subsubsection{API Misuse}
+%API invocations in translations are either due to mapping the C APIs into their equivalents in Rust, or introducing a Rust API to implement a C code with no API, likely to generate a more idiomatic Rust. \approach is pretty successful in the former, due to pre-translation analysis (\S \ref{subsub:API-invocation}) and use of adaptive ICL examples (\S \ref{subsub:adaptive-ICL}). However, we 
+We observed a few cases where the LLM's creativity in using APIs led to incorrect initial translations. In the example below, \approach implemented reverse byte copying in C by combining \texttt{\small{to\_be\_bytes()}}, to convert a number to \emph{big-endian} bytes, followed by \texttt{\small{from\_be\_bytes()}}, to convert \emph{big-endian} bytes to a number, canceling the conversion. \approach debugging resolves the issue with proper API usage, \texttt{\small{to\_ne\_bytes()}} and \texttt{\small{from\_ne\_bytes()}}.
+
+\vspace{3pt}
+\input{Listings/binn-debug}
+\vspace{3pt}
+
+\subsubsection{Global Variables}
+
+%The LLM may struggle with initialization and the use of global variables due to strict ownership rules. Despite explicit guidance (context about global variables and in-context examples) to use \texttt{\small{lazy\_static}} for handling global state in Rust, the LLM sometimes failed to perform proper initialization. Consider the example below from \emph{tulipindicator}, where the C code has a global array of \texttt{\small{struct ti_indicator_info}}. \approach initial translation uses unsafe zero-initialization instead of properly populating the structure fields. The manually debugged version properly initializes each field with appropriate values.
+
+%\vspace{3pt}
+%\input{Listings/global}
+%\vspace{3pt}
+
+%\approach may fail to properly handle locking when accessing global variables. 
+
+In Rust, locks acquired through \texttt{\small{Mutex::lock()}} are held until the guard goes out of scope, which can lead to deadlocks if not managed carefully. \approach sometimes failed to recognize when locks should be explicitly released, particularly in scenarios when a variable is accessed by multiple function calls within the same scope. In the example below, 
+%The example below shows such a case in \emph{robotfindskitten} project, where 
+the global variable \texttt{\small{robot}} is accessed but never released for subsequent function calls reading it. %In the manually fixed version, the developer 
+The fix explicitly drops the lock, resolving the deadlock.
+
+\vspace{3pt}
+\input{Listings/lock}
+%\vspace{3pt}
+
+% \begin{wrapfigure}{r}{0.45\columnwidth}
+% \vspace{-10pt}
+% \input{Listings/lock}
+% \vspace{-2mm}
+% \caption{An example of lock mishandling when accessing global variables }
+%     \label{code:lock}
+%     \vspace{-3mm}
+% \end{wrapfigure}
+
+%\reyhan{we need examples for both initialization failure and removing lock handling mechanisms. I also don't understand the last sentence: what do you mean that it omits them? Do you mean they exist in C code but LLM ignores them in translation? One important thing here is difference between concurrency management in Rust. How this can relate to it?}
+%\reyhan{note to self: add referecnes to the approach section when we discuss global variables and handling of them}
+
+%\vspace{3pt}
+
+%The C code performs a straightforward byte swap by directly copying bytes in reverse order: \texttt{\small{dest[0] = source[3]}}, \texttt{\small{dest[1] = source[2]}}, etc. However, the initial translation introduces unnecessary complexity by calling \texttt{\small{to\_be\_bytes()}} to extract bytes, manually reversing them in the array constructor \texttt{\small{[source[3], source[2], source[1], source[0]]}}, and then calling \texttt{\small{from\_be\_bytes()}} to reconstruct the integer. The critical error is that this creates a \emph{double reversal}: \texttt{\small to\_be\_bytes()} already reverses bytes on little-endian systems (the common case), and then the manual array reversal \texttt{[3,2,1,0]} reverses them again, canceling out the intended swap and producing incorrect results on little-endian architectures. 
+%During automated debugging, \approach correctly uses \texttt{\small to\_ne\_bytes()} and \texttt{\small from\_ne\_bytes()}, which preserve the platform's native byte order without implicit conversions, and performs the reversal explicitly in a loop: \texttt{\small dest\_bytes[i] = source[3 - i]}. This makes the byte-by-byte correspondence with the C implementation transparent and platform-independent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% Due to the complexity of Rust’s memory management mechanisms, the model sometimes fails to correctly translate C memory allocation code into proper Rust equivalents, especially when Rust-specific APIs are involved. As shown in the example below, \approach initially translated the C \texttt{\small{realloc}} usage to \texttt{\small{resize}}, which directly increases the vector length, resulting in semantic mismatch and assertion failure. During the automated debugging process, \approach successfully patched the semantic mismatch by using \texttt{\small{reserve}}, which expands the capacity without changing the length.
+% %and thus serves as the correct semantic counterpart of \emph{realloc} in Rust.
+
+% \vspace{3pt}
+% \noindent
+% \input{Listings/memresize}
+% \vspace{3pt}
+
+% We observed cases, where initial \approach translation could not properly handle low-level memory APIs such as \texttt{\small{std::alloc}} or \texttt{\small{std::realloc}} in C programs. 
+
+%which is strongly discouraged because it requires ensuring size and alignment of memory, pointer lifetime after reallocation, and taking care of That all references to the data are updated if the memory is moved.
+%Even in an automated debugging process, these issues could not be reliably resolved.
+
+%\vspace{3pt}
+%\input{Listings/dyn}
+
+\begin{comment}
+\paragraph{Incomplete Tests Translations}
+Existing C tests in the studied projects are usually long with repeating statements for input declaration or assertions. In some cases, the LLM omits such recurring statements and leaves comments, similar to the example below.  
+%. This behavior is found in test files, where frequent repetitions of test function calls or assertions result in the LLM generating incomplete functions, often substituting omitted parts with comments. Similar issues are found in the test translation of \emph{libcsv}, \emph{binn} and \emph{libzahl}. We plan to revise the prompt in the next version by explicitly adding certain ICL examples and specifying that similar statements must not be omitted.
+
+\vspace{3pt}
+\noindent
+\begin{minipage}{.475\linewidth}
+\begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+    breaklines, breakanywhere, linenos,numbersep=2pt,
+    highlightlines={5-7}]{c}
+        ---------- C SOURCE ----------
+test_parser("test01", 0, test01_data, ...);
+test_parser("test01", 1, test01_data, ...);
+test_parser("test01", 1 | 16, test01_data, ...);
+test_parser("test02", 0, test02_data, ...);
+test_parser("test02", 1, test02_data, ...);
+/* ... other invocations ... */
+\end{minted}
+\end{minipage}\hfill
+\begin{minipage}{.475\linewidth}
+\begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+    breaklines, breakanywhere, linenos,numbersep=2pt,
+    highlightlines={5}]{rust}
+        ---------- RUST TRANSLATION ----------
+test_parser(Some("test01"), 0, ...);
+test_parser(Some("test01"), 1, ...);
+test_parser(Some("test01"), 1 | 16, ...);
+// ... (similar calls for all other test_parser invocations)
+\end{minted}
+\end{minipage}
+\end{comment}
+
+% In future iterations, we plan to guide LLMs to avoid manual memory management during C-to-Rust translation by explicitly encouraging the use of Rust’s safe memory abstractions
+% Currently, providing such flexibility is challenging. Our step-by-step translation approach first infers struct layouts and then translates functions that operate on them. At the layout generation stage, the model is unaware of downstream manual memory patterns. It makes difficult to proactively prefer safe alternatives.
+
+% \reyhan{add an example here. also mention that such cases are handled by human or through automated debugging. Regardless, similar to the previous example, also show the fix}
+
+% \input{Listings/dyn}
+
+\begin{comment}
+Under this category, we also observed cases where the LLM mishandles higher-level abstractions like \texttt{\small{Box::new}} and trait object downcasting, leading to memory leaks, segmentation faults, or incorrect ownership transfers. These issues are not addressed successfully during the automated debugging process and thus require manual intervention. In the example below from \emph{avl-tree} project
+%For example, consider the following case in avl-tree project which involves a generic tree search function that uses function pointers for comparison. The 
+the C code uses a void pointer to enable generic data handling. \approach initially attempted to replicate C's void pointer behavior using Rust's Any trait.
+%, which enables runtime type inspection. 
+%However, this approach introduces several critical errors such as the 
+However, the comparison function is wrapped in unnecessary layers of Option and references, the function call syntax is malformed with a dangling reference dereference, and the type system cannot guarantee type safety at compile time. The corrected version addresses these issues by explicitly typing the data parameter as \texttt{Option<\&Mydata>}. It simplifies the comparison function invocation by removing unnecessary wrapper types, and properly implementing the trait object downcasting pattern with explicit error handling. This fix shows that successful translation needs not just syntactic conversion but deep understanding of how Rust's type system should idomatically express the original C code's intent. 
+
+\vspace{3pt}
+\input{Listings/downcast}
+\vspace{3pt}
+\end{comment}
+
+% \begin{wrapfigure}{r}{0.45\columnwidth}
+% \vspace{-10pt}
+% \input{Listings/global}
+% \vspace{-2mm}
+% \caption{GLobal Variables issues in \approach }
+%     \label{code:global}
+%     \vspace{-3mm}
+% \end{wrapfigure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%Prior research has studied translation bugs across different programming languages~\cite{pan2024lost,eniser2024towards}. Concerning C to Rust translation, prior work either mostly focus on \emph{compilation bugs} or \emph{runtime exceptions}, without deep analysis on the root causes for semantic mismatch. \approach abilities to generate compilable application and test code enables the focus on semantic mismatch issues, which we will discuss below.

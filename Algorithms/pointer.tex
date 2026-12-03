@@ -1,0 +1,66 @@
+\caption{\small{Pointer Operation Refactoring}}
+\label{alg:pointer-refactor-detailed}
+\KwInput{Function $F$}
+\KwOutput{Modified $F$ with pointer arithmetic converted to array indexing}
+$\mathit{all\_pointers} \leftarrow \textsc{LocatePtrs}(F)$\;
+$\mathit{possible\_pointers} \leftarrow \emptyset$\;
+\ForEach{pointer $p \in \mathit{all\_pointers}$}{
+    \If{$\textsc{HasOperations}(p) \wedge \textsc{SingleBaseInBounds}(p)$}{
+        $\mathit{possible\_pointers} \leftarrow \mathit{possible\_pointers} \cup \{p\}$\;
+        $\mathit{name} \leftarrow p.\mathit{name} + \text{``\_idx''}$\;
+        $\mathit{decl} \leftarrow \textsc{CreateDeclaration}(\text{``offset\_t''}, \mathit{name}, 0)$\;
+        $\textsc{DeclareBeforeScope}(F, p, \mathit{decl})$\;
+        \If{$\textsc{AccessContents}(p)$}{
+            $\textsc{ReplaceWithIndex}(F, p)$\;
+        }
+        \If{$\textsc{PtrUsed}(p)$}{
+            $\textsc{ReplaceWithPtrAccessWithIndex}(F, p)$\;
+        }
+        \If{$\textsc{PtrReadInScope}(p)$}{
+            $\textsc{ReplaceReadWithIndex}(F, p)$\;
+        }
+        \If{$\textsc{PtrReInitialized}(p)$}{
+            $\textsc{ResetIndex}(F, p)$\;
+        }
+    }
+}
+\ForEach{$p \in \mathit{possible\_pointers}$}{
+    \If{$\textsc{PtrTransformed}(p) \& \textsc{PtrIsArgument}(p)$}{
+        $\textsc{UpdatePtrBeforeExitPoint}(F, p)$\;
+    }
+}
+\Return{$F$}\;
+% \caption{\small{Pointer Operation Refactoring}}
+% \label{alg:pointer-refactor-detailed}
+
+% \KwInput{Function $F$}
+% \KwOutput{Modified $F$ with pointer arithmetic converted to array indexing}
+
+% %\tcp{Stage 1:}% Identify pointers with arithmetic operations}
+% $\mathit{all\_pointers} \leftarrow \textsc{LocatePtrs}(F)$\;
+% $\mathit{possible\_pointers} \leftarrow \emptyset$\;
+% \ForEach{pointer $p \in \mathit{all\_pointers}$}{
+%     \If{$\textsc{HasArithmCompOperations}(p) \wedge \textsc{SingleBaseInBounds}(p)$}{
+%         $\mathit{possible\_pointers} \leftarrow \mathit{possible\_pointers} \cup \{p\}$\;
+%         $\mathit{name} \leftarrow p.\mathit{name} + \text{``\_idx''}$\;
+%         $\mathit{decl} \leftarrow \textsc{CreateDeclaration}(\text{``offset\_t''}, \mathit{name}, 0)$\;
+%         $\textsc{DeclareBeforeScope}(F, p, \mathit{decl})$\;
+%         \If{$\textsc{AccessContents}(p)$}{
+%             $\textsc{ReplaceWithIndex}(F, p)$\;
+%         }
+%         \If{$\textsc{PtrUsed}(p)$}{
+%             $\textsc{ReplaceWithPtrAccessWithIndex}(F, p)$\;
+%         }
+%         \If{$\textsc{PtrReInitialized}(p)$}{
+%             $\textsc{ResetIndex}(F, p)$\;
+%         }
+%     }
+% }
+
+% \ForEach{$p \in \mathit{possible\_pointers}$}{
+%     \If{$\textsc{PtrTransformed}(p) \& \textsc{PtrIsArgument}(p)$}{
+%         $\textsc{UpdatePtrBeforeReturn}(F, p)$\;
+%     }
+% }
+
+% \Return{$F$}\;

@@ -1,0 +1,29 @@
+\begin{minipage}{.98\columnwidth}
+\setminted{frame=lines,framesep=0.5mm,baselinestretch=0.42,
+    fontsize=\footnotesize,breaklines,breakanywhere,linenos,numbersep=2pt}%
+% --- C Source ---
+\begin{minted}[highlightlines={2}]{c}
+           -- buffer Source Code in C --
+char *arr = realloc(t->arr, t->capacity * (sizeof(char)));
+\end{minted}
+\vspace{-8pt}
+% --- Rustine ---
+\begin{minted}[highlightlines={3}]{rust}
+            -- Rustine Translation --
+match &mut t.arr {
+    Some(arr) => {arr.resize(t.capacity, '\0');},
+    None => {t.arr = Some(vec!['\0'; t.capacity]);}
+}
+\end{minted}
+\vspace{-8pt}
+% --- Rustine Debugging ---
+\begin{minted}[highlightlines={5}]{rust}
+              -- Rustine Debugging --
+match &mut t.arr {
+    Some(arr) => {
+        let current_capacity = arr.capacity();
+        if t.capacity > current_capacity {arr.reserve(t.capacity - current_capacity);}},
+    None => {t.arr = Some(Vec::with_capacity(t.capacity));}
+}
+\end{minted}
+\end{minipage}

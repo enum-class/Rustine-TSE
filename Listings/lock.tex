@@ -1,0 +1,73 @@
+\begin{minipage}{.98\columnwidth}
+\setminted{frame=lines,framesep=0.5mm,baselinestretch=0.42,
+    fontsize=\footnotesize,breaklines,breakanywhere,linenos,numbersep=2pt}%
+% --- C Source ---
+\begin{minted}[highlightlines={4}]{c}
+         -- robotfindskitten Source Code in C --
+void process_input(int input) {
+    int check_y = robot.y;
+    ... //Following function calls will read robot
+\end{minted}
+\vspace{-8pt}
+% --- Rustine ---
+\begin{minted}[highlightlines={5}]{rust}
+              -- Rustine Translation --
+pub fn process_input(input: i32) {
+    let mut robot = ROBOT.lock().unwrap();
+    let mut check_y = robot.as_ref().unwrap().y;
+    // Lock is held, and following function calls face a deadlock reading the variable
+\end{minted}
+\vspace{-8pt}
+% --- Manually Debugged ---
+\begin{minted}[highlightlines={3,5}]{rust}
+         -- Manually Debugged Translation --
+pub fn process_input(input: i32) {
+    let mut robot = ROBOT.lock().unwrap();
+    let mut check_y = robot.as_ref().unwrap().y;
+    drop(robot);
+\end{minted}
+\end{minipage}
+
+
+% \begin{minipage}{.47\linewidth}
+% \begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+%     breaklines, breakanywhere, linenos,numbersep=2pt,
+%     highlightlines={6}]{rust}
+%               -- Rustine Translation --
+% pub fn process_input(input: i32) {
+%     let mut robot = ROBOT.lock().unwrap();
+%     let mut check_x = robot.as_ref().unwrap().x;
+%     let mut check_y = robot.as_ref().unwrap().y;
+%     // Lock is still held here!
+%     // Following function calls will read the global variable
+%     // But they will face a deadlock because lock is not released
+
+%     ... //omitted code
+% }
+
+% \end{minted}
+% \end{minipage}\hfill
+% \begin{minipage}{.46\linewidth}
+% \begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\scriptsize,
+%         breaklines, breakanywhere, linenos,numbersep=2pt,
+%         highlightlines={5}]{c}
+%          -- robotfindskitten Source Code in C --
+% void process_input(int input) {
+%     int check_x = robot.x;
+%     int check_y = robot.y;
+%     ... //Following function calls will read robot
+%     \end{minted}
+%     \vspace{-8pt}
+% \begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\scriptsize,
+%     breaklines, breakanywhere, linenos,numbersep=2pt,framesep=1mm,
+%     highlightlines={3,7}]{rust}
+%          -- Manually Debugged Translation --
+% pub fn process_input(input: i32) {
+%     let mut robot = ROBOT.lock().unwrap();
+%     let mut check_x = robot.as_ref().unwrap().x;
+%     let mut check_y = robot.as_ref().unwrap().y;
+%     // explicitly drop the lock
+%     drop(robot);
+%     ... //omitted code
+% \end{minted}
+% \end{minipage}\hfill

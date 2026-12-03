@@ -1,0 +1,526 @@
+\section{Approach}
+\label{sec:approach}
+
+\begin{comment}
+\begin{figure*}[t]
+    \center
+    \includegraphics[width=0.71\textwidth]{Figures/framework.pdf}
+    %\vspace{-8pt}
+    \caption{\approach framework consisting of five main components}
+    \label{fig:framework}
+\end{figure*}
+\end{comment}
+
+%\approach follows a five-stage approach: \emph{Preprocessing} standardizes the code structure (\S \ref{subsec:preprocess}), \emph{Refactoring} resolves ambiguous, unsafe, and challenging constructs in C code (\S \ref{subsec:refactoring}), \emph{Analysis} realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), an LLM \emph{translates} code through an iterative feedback loop and \emph{Validation} evaluates and debugs functional equivalence (\S \ref{subsec:translation}).
+
+\approach standardizes the code structure (\S \ref{subsec:preprocess}), resolves ambiguous, unsafe, and challenging constructs in C code (\S \ref{subsec:refactoring}), realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), and translates code through an iterative feedback loop. Post-translation, it refactors the Rust code to improve quality and debugs assertion failures (\S \ref{subsec:translation}).
+
+
+\vspace{-5pt}
+\subsection{Automated Preprocessing of the Source Code}
+\label{subsec:preprocess}
+\approach first runs the C preprocessor~\cite{gcccpp} to inline headers, expand macros, and resolve conditional compilation directives (e.g., \texttt{\small{\#ifdef}}). This spares the LLM from error-prone manual macro expansion~\cite{stallman1987c, ernst2002empirical}, which can obscure code logic and lead to incorrect Rust types and calls.
+% \approach uses the C preprocessor~\cite{gcccpp} to insert the contents of header files, substitute macro definitions, and resolve conditional compilation directives, e.g., \texttt{\small{\#ifdef}}. 
+% Without preprocessing, the LLM must expand macros itself---a process that involves complex token concatenation and stringification~\cite{stallman1987c}, recursive expansions~\cite{ernst2002empirical}, and context-dependent definitions that can obscure the underlying code logic and hinder the correct generation of Rust types and function calls.
+
+\vspace{-5pt}
+\subsection{Automated Refactoring of C Project}
+\label{subsec:refactoring}
+
+\begin{figure}[t]
+%\centering
+\vspace{-10pt}
+\begin{minipage}[c]{\linewidth}
+%\centering
+\input{Figures/challenge}
+\end{minipage}
+\caption{Example from \emph{zopfli} (a), refactored with no pointer arithmetic (c), and corresponding translations (b) and (d)}
+\vspace{-4pt}
+\label{fig:challenge1}
+\end{figure}
+
+Following preprocessing, \approach uses novel static analysis algorithms to automatically refactor usage of \emph{unary operators} 
+%(\S \ref{subsub-unary}) 
+and \emph{pointer arithmetic/comparison}, 
+%(\S \ref{subsub:pointer-arithmetic}), 
+maximizes constness,
+%(\S \ref{subsub:maximization}), 
+and breaks down translation units that do not fit into the context window of LLMs.
+%(\S \ref{subsub:breakdown}). 
+These constructs, if translated literally, would result in unidiomatic or unsafe Rust code. Figure \ref{fig:challenge1}-a shows an example containing pointer arithmetic/comparisons (highlighted lines). Without refactoring, \approach results in the unsafe translation of Figure~\ref{fig:challenge1}-b, which contains unsafe lines and several raw pointer arithmetic. Figure~\ref{fig:challenge1}-c shows a refactored version, which the LLM can translate into a more idiomatic Rust (Figure~\ref{fig:challenge1}-d).
+Following a large body of refactoring work, \approach requires a successful post-refactoring test execution. Otherwise, it reverts the refactoring. 
+
+%\vspace{-5pt}
+%\subsubsection{Refactoring Unary Operators}
+%\label{subsub-unary}
+Rust requires explicit modification statements, challenging translation of unary operators. Failing to preserve evaluation order results in semantic mismatches. To assist LLMs, \approach detects all pre- and post-increment/decrement operators. If the operator is a standalone expression, e.g., \texttt{\small{*var++;}}, \approach reduces it to a compound assignment, e.g., \texttt{\small{var+=1}}. Otherwise, it separates the expression into a compound assignment and a statement for the rest, preserving evaluation order. 
+
+%\vspace{-5pt}
+%\subsubsection{Refactoring Pointer Operations}
+%\label{subsub:pointer-arithmetic}
+
+\begin{figure*}
+\centering
+%\vspace{-30pt}
+  \begin{minipage}{\linewidth}
+\input{Figures/refactoring}
+ \vspace{-0.4cm}
+\end{minipage}
+\caption{Refactoring \emph{genann} (a) and \emph{urlparser} (b) to resolve unary (middle) and pointer arithmetic (right) operations}
+\vspace{-15pt}
+\label{fig:refactoring}
+\end{figure*}
+
+%\begin{wrapfigure}{R}{0.49\linewidth}
+    %\centering
+    %\scriptsize
+    %\begin{minipage}{\linewidth}
+        %\vspace{-2pt}
+        \begin{algorithm}[t]
+            \scriptsize
+            \input{Algorithms/pointer}
+        \end{algorithm}
+        % \vspace{-6pt}
+    %\end{minipage}
+%\end{wrapfigure}
+Pointer arithmetic/comparisons enable efficient memory manipulation but sacrifice readability and safety~\cite{One1996SmashingTS}. Rust's ownership prohibits such operations~\cite{beingessner2016you}, requiring the LLM to find a safe equivalent. Such operations can be complex in C programs, making their translation highly error-prone. To alleviate this, \emph{following the refactoring of the unary operators}, \approach identifies the usages of pointer arithmetic/comparisons and transforms them into array-style indexing operations, using Algorithm~\ref{alg:pointer-refactor-detailed}. 
+\approach traverses the Abstract Syntax Tree to locate all pointers within the function's scope that are used in arithmetic or comparison operations.
+
+Among these, \approach transforms a pointer operation only when \texttt{\small{SINGLEBASEINBOUNDS}} holds (line 4). The pointer is derived from a single base (a local array, argument, struct member, or global); every offset it forms stays within that allocation, and the offset is non-negative wherever it is dereferenced. A conservative flow-sensitive analysis decides this, treating any pointer it cannot prove safe as failing the predicate; such pointers are left unchanged for the LLM to translate. This includes not only locally declared pointers and function arguments, but also pointers accessed through complex expressions like multi-level pointers, struct-member pointers (e.g. \texttt{\small{url->begin}} and \texttt{\small{url->end}} in Figure~\ref{fig:refactoring}-b), globally defined pointers, and function pointers. For each such pointer, a corresponding offset variable is declared at the beginning of the pointer declaration scope (lines 7--8). This index variable tracks the pointer's position within the underlying array or memory block. For example, for  \texttt{\small{double const* w}} in Figure~\ref{fig:refactoring}-a, which undergoes arithmetic operations inside the loop, \approach declares an offset variable \texttt{\small{offset_t w\_idx = 0}} at the beginning of the function. 
+
+\approach transforms those pointers depending on the operation type: (1) when pointers are used to access memory contents, it converts them into array indexing operations using the base array and the associated index variable (line 10), e.g., \texttt{\small{double sum = *w * -1.0}} in line 8 of Figure~\ref{fig:refactoring}-a (middle) is transformed to \texttt{\small{double sum = w[w_idx] * -1.0}} in line 10 of Figure~\ref{fig:refactoring}-a (right); (2) when arithmetic operations are performed directly on pointers, it applies index transformation on the pointer and adds \texttt{\small{\&}} to access the literal value of the pointer (line 12), e.g., \texttt{\small{scan != end}} in line 8 of Figure~\ref{fig:challenge1}-a transforms to \texttt{\small{\&scan[scan_idx] != end}} in line 10 of Figure~\ref{fig:challenge1}-c; (3) when an arithmetic-modified pointer is read (not just dereferenced) within the same scope, \approach replaces the read with \texttt{\small{\&base[idx]}} so in-scope reads observe the adjusted value (line 14), e.g., the read of \texttt{\small{url->end}} in Figure~\ref{fig:refactoring}-b becomes \texttt{\small{\&url->end[end_idx]}}; and (4) when pointers are re-initialized within the code, it resets their indices after re-initialization statements in the same scope (line 16), e.g., \texttt{\small{url->begin = p}} in line 14 of Figure~\ref{fig:refactoring}-b (middle) is transformed to \texttt{\small{url->begin = \&p[p_idx]; begin_idx = 0;}} in line 15 of Figure~\ref{fig:refactoring}-b (right).
+% \approach transforms those pointers depending on the operation type: (1) when pointers are used to access memory contents, it converts them into array indexing operations using the base array and the associated index variable (line 10 Algorithm~\ref{alg:pointer-refactor-detailed}), e.g., \texttt{\small{double sum = *w * -1.0}} in line 8 of Figure~\ref{fig:refactoring}-a (middle) is transformed to \texttt{\small{double sum = w[w_idx] * -1.0}} in line 10 of Figure~\ref{fig:refactoring}-a (right); (2) when arithmetic operations are performed directly on pointers, it applies index transformation on pointer and adds \texttt{\small{\&}} to access literal value of pointer (line 12 Algorithm~\ref{alg:pointer-refactor-detailed}), e.g., \texttt{\small{scan != end}} in line 9 of Figure~\ref{fig:challenge1}-a transforms to \texttt{\small{\&scan[scan_idx] != end}} in line 10 of Figure~\ref{fig:challenge1}-c; and (3) when an arithmetic-modified pointer is read (not just dereferenced) within the same scope, replace the read with \texttt{\small{\&base[idx]}} and (4) when pointers are re-initialized within the code, it resets their indices after re-initialization statements in the same scope (line 14 Algorithm~\ref{alg:pointer-refactor-detailed}), e.g., \texttt{\small{url->begin = p}} in line 14 of Figure~\ref{fig:refactoring}-b (middle) is transformed to \texttt{\small{url->begin = \&p[p_idx]; begin_idx = 0;}} in line 15 of Figure~\ref{fig:refactoring}-b (right).
+
+To ensure \emph{alias-safety}, \approach updates \emph{all transformed pointers that were passed to the function} as an argument (lines 17-19 of Algorithm~\ref{alg:pointer-refactor-detailed}), regardless of them escaping or not. Therefore, changes in pointers within the function are reflected outside of the function scope. In Figure~\ref{fig:challenge1}-a, two pointers \texttt{\small{scan}} and \texttt{\small{match}} are \emph{aliased} outside of the \texttt{\small{GetMatch}} scope. Both pointers are transformed, and although they are passed by value, \approach updates them to ensure that usage outside of \texttt{\small{GetMatch}} is not broken. 
+This also ensures that, if only one of the aliased pointers is transformed, the semantics are not broken. In the example of Figure~\ref{fig:refactoring}-a, \texttt{\small{i}} and \texttt{\small{o}} point to \texttt{\small{ann->output}} (although to non-overlapping sections). \approach only refactors \texttt{\small{o += 1}}, and since \texttt{\small{i}} is only accessed by index \texttt{\small{sum += *w * i[k]}}, the semantics are preserved.
+Another example of an alias-safe transformation is in line 15 of Figure~\ref{fig:refactoring}-b (right). Due to pointer reassignment (\texttt{\small{url->begin}}), \approach re-initializes it with \texttt{\small{\&p[p_idx]}} and resets the corresponding index \texttt{\small{begin_idx}} to zero. Since \texttt{\small{url->begin}} and \texttt{\small{url->end}} are struct-member pointers accessed through the \texttt{\small{url}} argument, their modifications must be reflected outside the function scope. Therefore, \approach updates both struct-member pointers at the end of the function (lines 17--18 of Figure~\ref{fig:refactoring}-b):  \texttt{\small{url->begin}} is re-assigned to \texttt{\small{\&(url->begin[begin_idx])}} and \texttt{\small{url->end}} to \texttt{\small{\&(url->end[end_idx])}}, propagating any accumulated index offsets back into the struct. This guarantees that callers of \texttt{\small{parse_query_string}} observe the correct updated pointer values, preserving semantics even when pointer arithmetic operates on struct members rather than local variables. In addition to post-refactoring testing ($94.1\%$ refactored code coverage),
+we formally prove\footnote{Proof is provided as Supplementary Material due to page limit.} that the transformation is semantics-preserving for every transformed pointer (a deterministic C-to-C rewrite involving no LLM). 
+% Algorithm~\ref{alg:pointer-refactor-detailed} is \emph{bound-agnostic}, eliminating the need to specify object bounds explicitly, assuming safe pointer arithmetic. If this assumption does not hold, the translated Rust is either non-compilable or will be corrected by the LLM into a safe implementation. 
+
+%\vspace{-5pt}
+%\subsubsection{Constness Maximization.}
+%\label{subsub:maximization}
+
+\approach analyzes the data flow to add \texttt{\small{const}} qualifiers to function parameters never modified within their scope. 
+%For example, \texttt{\small{char *buffer}} and \texttt{\small{int}} become \texttt{\small{const char *buffer}} and \texttt{\small{const int}}. 
+This guides the LLM to translate \texttt{\small{const}} parameters to immutable references 
+%(\texttt{\small{\&T}}) 
+or owned immutable values, and non-const parameters to mutable references 
+%(\texttt{\small{\&mut T}}) 
+or owned mutable values.
+
+%\vspace{-5pt}
+%\subsubsection{Large Function Breakdown}
+%\label{subsub:breakdown}
+
+Large units may exceed the context window, or the LLM may struggle to maintain attention across the entire scope, leading to suboptimal translation quality~\cite{liu2024lost}. In the case of translation bugs, the LLM is more likely to succeed in repair by focusing on smaller code.
+%rather than larger code. To account for this, 
+\approach employs a flow-sensitive analysis to break down translation units larger than $50\%$ of the LLM context window prior to translation, using Algorithm~\ref{alg:function-breakdown}. For a translation unit larger than a breakdown threshold $\theta_f$, \approach determines the basic blocks within the control flow structures.
+%, i.e., \texttt{\small{if-else}} statements, \texttt{\small{while}}/\texttt{\small{for}} loops, and \texttt{\small{switch/case}}.  %\emph{larger} than threshold $\theta_b$ (to avoid excessive breakdown) 
+The blocks with no early exit points, e.g., \texttt{\small{return}}, \texttt{\small{goto}}, \texttt{\small{continue}} or \texttt{\small{break}} statements are selected for breakdown.
+%(lines 4--6). 
+\approach moves them to new helper functions and replaces each with a functional call.
+%(lines 7--18). 
+The return type of the new helper functions is \texttt{\small{void}} and the input parameters are all variables accessed or modified within the block, passed by reference where necessary.
+
+% \begin{wrapfigure}{r}{0.54\columnwidth}
+%     \centering
+%     \scriptsize
+%     \begin{minipage}{\linewidth}
+%         \vspace{-11pt}
+        \begin{algorithm}[t]
+        \scriptsize
+            \input{Algorithms/breakdown}
+        \end{algorithm}
+%         \vspace{-10pt}
+%     \end{minipage}
+% \end{wrapfigure}
+
+
+\vspace{-5pt}
+\subsection{Dependence Graph Construction}
+\label{subsec:analysis-decomposition}
+
+\begin{comment}
+\begin{figure}[h]
+    \centering
+    \vspace{-15pt}
+    \includegraphics[width=\linewidth]{Figures/graph.pdf}
+    \vspace{-20pt}
+    \caption{DG snapshot of Figure~\ref{fig:refactoring}-a}
+    \vspace{-15pt}
+    \label{fig:DG-example}
+\end{figure}
+\end{comment}
+
+\approach performs a context-sensitive static analysis to construct a Dependence Graph (DG) for a C project by tracking caller-callee relationships, references to other types within structures, global state flows, and lifetime dependencies.
+It %between variables. \approach 
+uses DG to (1) construct a project skeleton, (2) guide the translation order, and (3) provide a rich context to the LLM. % with translation.
+DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge demonstrates an \emph{explicit} use-def or caller-callee relationship between nodes. Cyclic DGs are inevitable in a large C codebase due to mutual recursion, forward declarations, and complex header inclusions. \approach detects strongly connected nodes using Tarjan's algorithm~\cite{tarjan1972depth} and condenses each into a \emph{super translation unit}, enabling the LLM to generate appropriate Rust constructs such as mutually recursive data structures. For large super translation units, \approach reconfigures a lower $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for involved methods to break them down, and re-evaluate dependencies.  
+% or carefully designed module hierarchies.
+
+\begin{figure*}
+\centering
+%\begin{minipage}[c]{\linewidth}
+\centering
+%\vspace{-30pt}
+\input{Figures/icl}
+%\end{minipage}
+\vspace{-10pt}
+\caption{An example of in-context learning from \textit{tulipindicator} project. 
+(a) error message; (b) buggy translation;
+(c) compilable Rust translation;
+(d, e) ICL example: buggy code;
+(f) ICL example: fixed code}
+\vspace{-12pt}
+\label{fig:icl}
+\end{figure*}
+
+\approach creates a compilable, memory-safe Rust project skeleton for incremental translation. The \texttt{\small{src/}} contains \texttt{\small{*.rs}} files mapping C units to Rust modules, with placeholder functions that have incomplete Rust signatures (alongside commented C signatures for context) and \texttt{\small{todo!()}} bodies. Global variables are consolidated in \texttt{\small{src/globals.rs}}, main functions generate \texttt{\small{[[bin]]}} sections in \texttt{\small{Cargo.toml}}, and each struct/union is placed in its own \texttt{\small{[struct\_name].rs}} module. 
+% \vspace{-5pt}
+\subsubsection{Cross-language API Translation}
+\label{subsub:API-invocation}
+Accurate translation of API invocations requires finding each call's target-language equivalent, so \approach treats them as explicit dependencies. For standard-library calls, it attaches the API description and synopsis from Linux documentation~\cite{linux-man-pages}; for external libraries it locates an existing Rust wrapper crate (e.g., \texttt{\small{ncurses-rs}}~\cite{ncursesrs}) or, failing that, generates Foreign Function Interface (FFI) bindings via bindgen~\cite{rustbindgen} and supplies them in the prompt. This context proved effective (\S \ref{sec:evaluation}) where most C APIs have a Rust equivalent, and \approach fell back to FFI in only one case (\texttt{\small{X11}} in \emph{grabc}).
+% An important consideration in real-world code translation is ensuring accurate translation of API invocations, which requires understanding the semantics of the original call and finding its equivalent in the target language, if any. This makes API invocations essential dependency points that must be explicitly identified and analyzed.
+% API invocations either belong to standard libraries (e.g., \texttt{\small{atof}} and \texttt{\small{isatty}}) or external libraries (e.g., \texttt{\small{ncurses}}~\cite{ncurses}). \approach first locates all API invocations in C, and augments each function with its invoked APIs listed as dependencies.
+% For standard library functions, \approach also retrieves and adds the API description and synopsis from Linux documentation~\cite{linux-man-pages}. 
+% For external libraries, \approach first searches for an existing Rust wrapper crate that provides equivalent functionality (e.g., \texttt{\small{ncurses-rs}}~\cite{ncursesrs} for \texttt{\small{ncurses}}). If no suitable wrapper is found, it automatically generates Foreign Function Interface (FFI) bindings using bindgen~\cite{rustbindgen} and provides the corresponding FFI API in the prompt.% 
+
+% This proved useful for accurate API translation (\S \ref{sec:evaluation}): most C APIs have a Rust equivalent, and the provided context helped \approach use the corresponding Rust API (e.g., \texttt{\small{f64::abs}} for C's \texttt{\small{fabs}}). For external libraries, \approach was able to leverage existing Rust wrapper crates, resorting to FFI bindings in only one case where no equivalent existed (\texttt{\small{X11}} in \emph{grabc}).
+
+\vspace{-5pt}
+\subsection{Translation, Validation, and Debugging}
+\label{subsec:translation}
+
+\approach translates a project in the reverse topological order of the DG, using Algorithm~\ref{alg:main-loop}. %For each translation unit, it starts by prompting a general LLM. 
+The initial translation prompt contains C code, a fixed in-context learning (ICL)~\cite{brown2020language} example (to illustrate an idiomatic Rust translation of a sample C code to the model), 
+%language-level hint rules, 
+dependencies (e.g., global variables, used structs, function signatures of translated callees), and the context related to invoked C libraries (\S \ref{subsub:API-invocation}). \approach re-prompts the general LLM with a maximum budget of $A_{base}$, providing compilation errors as feedback to the model (line 3--5). Most compilation errors stem from violations of Rust’s strict safety rules, hence, iterative feedback may not help to resolve them. Thus, when reaching the $A_{base}$ budget, \approach switches to the reasoning model to analyze the nature of errors (lines 6--9), and helps it with \emph{adaptive} ICL examples (\S \ref{subsub:adaptive-ICL}).
+
+%State-of-the-art LLMs can reliably produce syntactically correct Rust code. 
+%, particularly ownership and borrowing. 
+%Additional iterations, even when accompanied by error feedback, may not be helpful to resolve such complexities. Thereby, when reaching the $A_{base}$ budget, \approach switches to a reasoning model to analyze the nature of errors (lines 7--11). \approach helps the model with \emph{adaptive} ICL examples (\S \ref{subsub:adaptive-ICL}).
+
+% \begin{wrapfigure}{R}{0.54\linewidth}
+%     \centering
+%     \scriptsize
+%     \begin{minipage}{\linewidth}
+%         \vspace{-12pt}
+        \begin{algorithm}[t]
+            \scriptsize
+            \input{Algorithms/main-loop}
+        \end{algorithm}
+%         \vspace{-12pt}
+%     \end{minipage}
+% \end{wrapfigure}
+
+If the reasoning model cannot generate compilable code, \approach continues the translation loop with the latest feedback from the reasoning model. This is motivated by a cost-quality trade-off: reasoning models are slower and more expensive, and using them multiple times increases the total runtime and cost. They likely resolve major translation issues, leaving minor issues for the general model. Translation terminates after $A_{max}$ iterations or when \approach generates a compilable translation. 
+
+
+\subsubsection{Adaptive ICL Generation and Retrieval}
+\label{subsub:adaptive-ICL}
+
+%In-context learning has been shown to effectively instruct LLMs with new tasks or help them solve challenging problems within known tasks. 
+\approach uses a fixed ICL example for initial prompting to instruct the LLM with idiomatic Rust translation. Rust errors are diverse, e.g., $500$ official errors~\cite{rusterrorcode}. 
+%, with some very complex, requiring more help for LLM than compilation feedback to resolve them. 
+Therefore, in the presence of persistent compilation errors, \approach switches to \emph{adaptive} ICL examples: 
+\approach has an example for each specific combination of translation unit and error message.
+%, \approach retrieves one from an ICL pool or generates a similar ICL example if none exists to include in the prompt. 
+\approach indexes the ICL pool by Rust error codes~\cite{rusterrorcode}, e.g., \texttt{\small{E0308}} (type mismatch). When the ICL pool has examples corresponding to an error code, \approach retrieves one based on embedding similarity. If no example exists or existing examples are not similar, it prompts a reasoning model 
+%OpenAI o4-mini 
+with the (1) buggy translation and (2) the corresponding error message to create a \emph{similar, yet simpler} Rust code with the same issue, as well as a fix to it. This on-demand construction of ICL examples avoids a bias towards the translated projects in the evaluation, as the pool expands when existing examples are insufficient, rather than manually curated or tailored examples for evaluation.
+Figure~\ref{fig:icl} shows an example of incorrect translation after $A_{base}$ attempts. The error stems from creating multiple mutable sub-slices of the same buffer
+%, \texttt{\small{outref}}, 
+within a single scope, 
+%leading to overlapping mutable borrows and 
+triggering \texttt{\small{E0499}}. The ICL example abstracts this buggy behavior on a two-dimensional array and offers a fix.
+%: it partitions the slice using \texttt{\small{split\_at\_mut}} to obtain disjoint chunks and derives each mutable reference from them. 
+Guided by the ICL example, \approach implements the same transformation to \texttt{\small{outref}} and produces three non-overlapping mutable slices.
+
+\begin{table*}[t]
+    \scriptsize
+    \centering
+    %\vspace{-20pt}
+    \caption{Subject programs and corresponding properties. Subjects are sorted by size (LoC).}
+    \input{Tables/Subjects}
+    \vspace{-10pt}
+    \label{table:subjects}
+\end{table*}
+
+
+
+\subsubsection{Validation and Debugging}
+\label{subsec:debugging}
+
+\begin{comment}
+\begin{wrapfigure}{R}{0.5\linewidth}
+  \centering
+  \scriptsize
+  \begin{minipage}{\linewidth}
+  \vspace{-30pt}
+    \begin{algorithm}[H]
+    \input{Algorithms/debugging}
+\end{algorithm}
+\vspace{-0.5cm} % to remove the whitespace below algorithm
+\end{minipage}
+\end{wrapfigure}
+\end{comment}
+
+\approach refactors the Rust code in a separate pass to fix remaining safety issues, deferring quality improvements until a compilable, likely-correct translation exists. Next, it executes the translated tests. As a proxy for the quality of test translation, \approach checks if the original and translated tests have (1) the same number of assertions (2) of similar checks. Otherwise, important assertions may have been deleted or changed during translation. 
+
+Upon execution failure, \approach temporarily disables the failed assertions (corresponding to the reported panics) or the test (in case of other runtime errors). It then enables them one by one \emph{from the top}, and marks the top $n$ functions on the stack trace as potential culprits. If a culprit is a \emph{focal method} examined by a \emph{passing assertion/test}, \approach replaces it with the next function in the stack trace. This avoids re-translating functions that demonstrated correct behavior under other test scenarios~\cite{pearson2017evaluating}.
+%, following established principles of test-based behavioral consistency~\cite{pearson2017evaluating}. 
+Next, \approach prompts the reasoning LLM to fix the semantic mismatch, providing C code and Rust translation of culprits, and \texttt{\small stderr} context. If re-translation is not compilable, \approach reverts changes and disables the failing assertion again. If the re-execution results in a test/assertion pass without failing prior passing tests/assertions, \approach considers the semantic mismatch resolved. 
+
+%The debugging approach considers a subset of potential culprits to be lightweight in terms of time and cost. 
+When automated debugging cannot fix a semantic mismatch, the debugging process can help a human expert to see the full stack trace and re-translation, but use their expertise and reasoning to locate and fix the semantic mismatch. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     %     \item  Our system incorporates a feature for inferring lifetime relationships for pointers, which is crucial for translating C code to Rust, where implicit pointer lifetime relationships in C must be explicitly defined using lifetime parameters. The analyzer conducts a sophisticated interprocedural analysis to identify relationships between input and output pointers across function boundaries. For example, when a function returns a pointer derived from a buffer passed as a parameter, the system generates lifetime hints to explicitly tie the return value's lifetime to that of the input parameter. This analysis extends to complex scenarios, such as those involving multiple input parameters, nested data structures, or indirect relationships mediated through global state or shared resources. These generated hints serve as contextual metadata that accompanies the source code when presented to the large language model (LLM). By making implicit C semantics explicit, the hints significantly enhance the LLM's ability to produce accurate and safe Rust translations, reducing the risk of lifetime-related errors such as dangling pointers or incorrect memory management. Additionally, the hints provide developers with clearer insights into the intended lifetime relationships, facilitating manual review and debugging of the translated code. Due to unresolved bugs in the current implementation, this feature was not utilized in this version of our system. However, we plan to address these issues and integrate it in future iterations to further improve the accuracy and safety of the generated Rust code
+      % \end{enumerate}  
+
+      % \begin{wrapfigure}{R}{0.5\linewidth}
+%   \centering
+%   \scriptsize
+%   \begin{minipage}{\linewidth}
+%   \vspace{-0.5cm}
+% \centering
+% % \begin{table}[H]
+% % \centering
+% \begin{tabular}{p{0.45\textwidth} p{0.45\textwidth}}
+% \toprule
+% \textbf{Cargo.toml} & \textbf{Directory Structure} \\
+% \midrule
+% \begin{lstlisting}[
+%     basicstyle=\footnotesize\ttfamily,
+%     frame=none,
+%     xleftmargin=0pt,
+%     xrightmargin=0pt,
+%     aboveskip=0pt,
+%     belowskip=0pt,
+%     numbers=none,
+%     lineskip=-0.7ex
+% ]
+% [package]
+% name = "tulipindicators"
+% version = "0.1.0"
+% edition = "2021"
+
+% [dependencies]
+% lazy_static = "1.4.0"               
+% libm = "0.2.8"                                    
+% rand = "0.8.5"
+
+% [[bin]]
+% name="cli"
+% path="src/cli_main.rs"
+
+% ...
+
+% [[bin]]
+% name="smoke"
+% path="src/smoke_main.rs"
+
+% [[bin]]
+% name="benchmark"
+% path="src/benchmark_main.rs"
+% \end{lstlisting}
+% &
+% \raisebox{0pt}[\height][\depth]{%
+% \begin{minipage}[t]{\linewidth}
+% \vspace{0pt}
+% \dirtree{%
+% .1 Cargo.toml.
+% .1 src/.
+% .2 globals.rs.
+% .2 tc\_candle\_info.rs
+% ....
+% .2 cli\_main.rs.
+% .2 cli.rs.
+% .2 smoke\_main.rs.
+% .2 smoke.rs.
+% .2 sample\_main.rs.
+% .2 sample.rs.
+% .2 benchmark\_main.rs.
+% .2 benchmark.rs.
+% }
+% \vfill
+% \end{minipage}%
+% } \\
+% \bottomrule
+% \end{tabular}
+% % \end{table}
+% % \vspace{-0.5cm} % to remove the whitespace below algorithm
+% \end{minipage}
+% \caption{Generated rust project structure for tulipindicators}
+% \label{fig:rust-structure}
+% \vspace{-1.5cm}
+% \end{wrapfigure}
+
+%the C code is systematically refactored to convert C constructs into forms that enable accurate translation to Rust by large language models. This step is critical, as direct, literal translation often yields unidiomatic or unsafe Rust code that violates Rust's core design principles. \approach integrates Abstract Syntax Tree (AST) analysis with static analysis to identify and transform problematic C patterns into equivalent, translation-friendly constructs.
+
+%The refactoring process addresses fundamental differences between the C and Rust programming paradigms, focusing on memory safety, explicit operations, and syntactic clarity. By eliminating ambiguous or unsafe patterns, such as refactoring pointer arithmetic into explicit, bound-checked operations, we provide the LLM with clear, unambiguous input. This significantly enhances the likelihood of generating correct and idiomatic Rust code. As illustrated in Figure \ref{fig:challenge1} an example from \texttt{genann}, refactored C code substantially improves LLM translation quality compared to the original code. While the original C code produces unsafe Rust output, the refactored version generates idiomatic, memory-safe Rust code that adheres to the Rust design principles.
+
+%standalone operators (e.g., \texttt{++elements;} in \texttt{url parser} example) become explicit statements like \texttt{elements += 1;}. Operators in expressions (e.g. \texttt{sum += *w++ * i[k];} in \texttt{genann} and \texttt{crc32_table[(result\^{} *data++) \& 0xFF]} in \texttt{zopfli}) are extracted into separate statements to preserve semantics.
+%Figure~\ref{fig:refactoring} (second column) shows unary operator refactoring in three open-source projects: \emph{genann}, \emph{zopfli}, and  \emph{url parser}. It illustrates varied usage patterns and our refactoring approach. Our AST analyzer 
+%detects all pre/post increment/decrement operators. Transformations include Standalone operators (e.g., \texttt{++elements;} in \texttt{url parser} example) becomee explicit statements like \texttt{elements += 1;}. Operators in expressions (e.g. \texttt{sum += *w++ * i[k];} in \texttt{genann} and \texttt{crc32_table[(result\^{} *data++) \& 0xFF]} in \texttt{zopfli}) are extracted into separate statements to preserve semantics.
+
+
+%It specifically targets common idioms, such as iterating over contiguous memory regions in arrays or processing string data. \reyhan{I don't understand this sentence. I was not able to find a correspondence to this in the algorithm}
+%For identified patterns, \approach preserves functionality while leveraging Rust's built-in bounds-checking mechanisms. 
+%\approach employs a systematic process detailed in Algorithm~\ref{alg:pointer-refactor-detailed}, to refactor pointer arithmetic in two distinct stages: \reyhan{@Saman, the text was saying "three" phases, but I only saw two stages. Please confirm "two stage" is correct.} 
+%This algorithm is applied following the unary operator refactoring stage, which extracts arithmetic operations from complex statements into distinct, explicit operations. This prerequisite simplifies pointer arithmetic constructs, facilitating their systematic identification and transformation.
+
+%\textbf{Stage 1: Pointer Detection and Index Declaration.} 
+%(lines 1-9 of Algorithm \ref{alg:pointer-refactor-detailed}) 
+%The initial stage identifies pointers involved in arithmetic operations within the function's scope. 
+
+
+% often known as cpp, is a macro processor that is used automatically by the C compiler to transform your program before compilation. It is called a macro processor because it allows you to define macros, which are brief abbreviations for longer constructs. This preprocessing standardizes the code structure and eliminates directives, allowing subsequent stages to focus purely on translating C syntax into idiomatic Rust. As a proxy for checking whether preprocessing breaks functionality, \approach requires a successful test execution. 
+%\reyhan{(1) what is C preprocessor? (2) what do you mean by expand? (3) why do we remove comments? some people say they might be useful for translation. let's remove the "removes comment" (4) elaborate on what you mean by resolving conditional compilation. (5) what happens if we don't do this? What are potential, preferably challenging issues that llms may not handle?}
+
+%since separation alters the short-circuit semantics of the logical operators, where each increment should only occur if the previous condition succeeds. 
+%\reyhan{@Saman, add one sentence about the limitation of our analysis}
+%Figure~\ref{fig:refactoring} shows code snippets with a variety of unary operators from projects \emph{genann}, \emph{url parser}, and \emph{zopfli}, and corresponding \approach refactoring (middle column). 
+
+%\vspace{-10pt}
+
+
+
+%The system creates a compilable, memory-safe Rust project skeleton from analyzed C code, using placeholder functions with correct signatures and the \texttt{\small{todo!()}} macro. 
+%The skeleton compiles immediately, supporting incremental translation, testing, and CI. It mirrors the original project's structure, easing developer interaction. 
+%It maps C translation units to Rust modules, preserving filenames for familiarity. The structure includes (1) Directory \& Modules: A src/ directory with .rs files, aligning C units to Rust modules. (2) Executables: Identifies main functions, generating [bin] sections in Cargo.toml for multi-binary packages. (3) Data Structures: Places each struct/union in its own {struct_name}.rs module for clarity. (4) Global State: Consolidates globals in src/globals.rs for easier management.
+%The skeleton compiles immediately, supporting incremental translation, testing, and CI. It mirrors the original project's structure, easing developer interaction. Future enhancements will include Lifetime Relationship Inference for better accuracy.
+
+%This is essential for accurate translation as Rust requires explicit declaration of dependencies and data flow patterns that remain implicit in C. The analyzer performs a context-sensitive analysis to constructs a dependency graph that captures not only direct relationships (such as function calls) but also transitive dependencies that emerge through pointer aliasing, global variable access, and complex data structure relationships.
+
+%\approach guides the translation using dependency graph, i.e., translates each unit in a reverse topological dependency order. This ordering ensures that when translating any given component, all of its dependencies have already been processed and their Rust equivalents are available for reference. 
+
+
+%However, \emph{cyclic dependencies}, which are common in large C codebases due to mutual recursion, forward declarations, and complex header inclusion patterns, can be challenge to translation order. Thereby, in presence of cyclic dependencies, \approach identifies the strongly connected components and merges them into consolidated \emph{super units}. The \approach presents a super unit to LLM as one translation unit, enabling it to generate appropriate Rust constructs such as mutual recursive data structures or carefully designed module hierarchies.
+
+%\emph{Cyclic dependencies}, which are common in large C codebases due to mutual recursion, forward declarations, and complex header inclusion patterns, can be challenging to translate in order. In the presence of cyclic dependencies, i.e., loops in DG, \approach merges strongly connect node into a \emph{super translation units}. \approach presents them to LLM as one translation unit, enabling it to generate appropriate Rust constructs such as mutual recursive data structures or carefully designed module hierarchies.
+
+%For each translation unit $F$ from the dependency graph, Algorithm~\ref{alg:main-loop} executes up to R rounds. In each round, \approach performs up to $s$ simple attempts to fix $F$ without using ICL; if any attempt produces a compilable translation $T$, \approach returns T. Otherwise, \approach enters the ICL phase for up to r attempts, retrying the fix with ICL examples. After each accepted fragment, the entire project is recompiled to ensure global consistency. Any compilation failure triggers a repair of that fragment following the same procedure. Throughout the process, \approach accumulates compiler feedback to guide subsequent regeneration, invoking ICL only after the $s$ simple attempts are exhausted (see \S~\ref{sec:translaterepair}).
+%The initial translation prompt for \approach consists of five main components: (1) the original C code, (2) an ICL example, (3) language-level hint rules, (4) dependencies—including global variables, structs used, and function signatures of any invoked functions, and (5) the description of relevant C standard library functions (Figure~\ref{fig:promptstructure}). The dependencies in (4) are extracted during the decompose stage for each fragment, benefiting the model by providing the types of struct fields and the function signatures of called functions, which is especially important for accurate type translation from C to Rust. For component (5), \approach employs a Retrieval-Augmented Generation (RAG) technique to retrieve function description and synopsis from man3 pages for standard C library APIs (e.g.\texttt{\small fabs,isatty}), helping the model better understand the semantics of these functions.
+
+%\subsubsection{Translation Repair}
+%\label{sec:translaterepair}
+
+
+%The structural and semantic differences between C and Rust, especially in ownership and type systems, often cause LLMs to produce uncompilable code on the first attempt, particularly for complex data structures. It is therefore essential to provide informative feedback to guide LLMs in correcting such errors. \approach employs an iterative, feedback-driven prompting strategy. Specifically, when a compilation failure occurs, the corresponding error message is incorporated into the prompt, and the model is reprompted. The repair process consists of two key stages: (1) fixing missing or incorrect import statements, and (2) resolving contextual issues within individual code fragments. Consequently, the repair process consists of two steps: (1) import library fixing and (2) fragment context fixing. 
+ 
+%\paragraph{Import Library Fixing}
+%To address unresolved import errors, \approach first leverages the LLM to detect whether the use statements themselves are incorrect based on the compiler error message (e.g., \texttt{\small use std::os::raw::dev\_t;}) and, if so, rewrites them accordingly. If the LLM chooses not to modify the statement—for instance, in cases like \texttt{\small use lazy\_static::lazy\_static;} that require adding an external dependency, \approach further prompts the LLM to suggest the appropriate library name and version to include in the Cargo file.
+
+%In case of a fragment context error, the \texttt{\small cargo check} command provides detailed error messages, which can be supplied to the LLM together with the transpiled Rust fragment to offer additional context for the issue. Prior work has demonstrated the effectiveness of LLM-assisted Rust compilation error fixing~\cite{deligiannis2023fixingrustcompilationerrors,farrukh2025safetransllmassistedtranspilationc}. In the repair prompt, the original C code and project-level hints from the initial translation prompt are preserved to maintain the LLM’s awareness of contextual dependencies, ensuring that the repaired Rust code faithfully preserves the functionality of the original C program. In addition, compiler feedback and the buggy Rust code are also incorporated. During each iteration, \approach updates the newly generated buggy code and its corresponding error message into the prompt. Once the number of reprompts exceeds the simple phase step budget, the \llmr model is invoked, with its reasoning capability leveraged to address more complex issues. For cost and time considerations, the \llmr model is not employed in every iteration; instead, the \llmv model is used to resolve simpler cases. Experimental results also indicate that such cases can be effectively handled by the standard model.
+
+%\approach applies this adaptive ICL mechanism only to the reasoning-based model \llmr, as it is better equipped to leverage such contextual examples to generalize across error types. In contrast, \llmv is not a reasoning model and tends to struggle in transferring the patterns from ICL examples to real code scenarios. Moreover, adding new ICL examples at each iteration can substantially increase token usage, making it less practical for models with limited reasoning capability. This trade-off between adaptability and efficiency motivates our selective use of ICL only in \llmr.
+
+\begin{comment}
+\begin{wrapfigure}{R}{0.4\linewidth}
+  \centering
+  \scriptsize
+  \begin{minipage}{\linewidth}
+    \includegraphics[width=\linewidth]{Figures/errordistribution.pdf}
+    \vspace{-10pt}
+    \caption{Error number frequency in translation.}
+    \label{fig:error}
+  \vspace{-15pt} % to remove the whitespace below
+\end{minipage}
+\end{wrapfigure}
+\end{comment}
+
+\begin{comment}
+\begin{wrapfigure}[17]{r}{0.46\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Figures/prompt-structure.pdf}
+  \vspace{-20pt}
+  \caption{Prompt structure in \approach}
+  \label{fig:promptstructure}
+\end{wrapfigure}
+\end{comment}
+
+%A dependency edge $e_{x,y}=(v_x,u_y)$ is a definition-use relationship between code units $v_x$ and $v_y$. It encodes a code unit $v_x$ explicitly references another unit $v_y$ by its symbol name. The output is a dependency graph in \texttt{\small{json}} format. To build dependency graph, \approach uses a static analysis tool to find all links at the source code level. 
+
+%Each node $v_i=(f_i,s_i,u_i,g_i,t_i) \in V$ corresponds to a code unit in C that has C code of the unit. $f$ represents a function and optionally it can contain callers/callees, input arguments, list of local variable and standard C function calls inside the function. $s$ and $u$ represent structs and unions. $g$ represent global variables across the project. Finally, $t$ represents all typedefs and name aliasings.
+
+%Following refactoring, \approach analyzes the C project to identify inter-procedural dependencies among program components, i.e., functions, structures, unions, enumerations, variables, and type definitions. This enables \approach to track caller/callee relationships, references in structures to other types, global state flows, and lifetime dependencies between variables. 
+
+
+%Figure~\ref{fig:icl} shows a translation example from the \emph{tulipindicator} project, where \approach generates the ICL example (buggy Rust code and fixes in the middle column), that when used by the LLM, results in a compilable translation.
+
+
+%Even after multiple repair iterations, some programs remain uncompilable. To address these stubborn compilation errors, we propose a new strategy that automatically augments the repair process with adaptive in-context learning (ICL) examples. Specifically, whenever a persistent error is encountered during translation, the state-of-the-art reasoning model \llmo is prompted with the buggy code and its associated error messages to generate a new ICL example, which is subsequently added to the ICL pool. This process is fully automated, while manual verification can optionally be incorporated to further ensure the quality of the examples.
+
+%For ICL example selection, \approach adopts a retrieval-based strategy. The process first filters examples by matching the error number of the buggy code. If multiple candidates share the same error number, \approach further disambiguates them by computing embedding similarities to select the most relevant example, which ensures that the retrieved demonstration directly and accurately addresses the underlying problem. As shown in Figure~\ref{fig:icl}, the strategy assists the LLM in resolving mutable borrow errors through a simple yet specifically well-targeted example.
+
+%The ICL example pool ultimately consisted of 33 concise yet effective examples, whose categories align with the most common issues in translation, as shown in Figure~\ref{fig:error}. Notably, a single error code may correspond to multiple examples due to the complexity of error scenarios, such as E0308 (type mismatch) and E0599 (a method is used on a type that does not implement it)
+
+%most suspicious culprits from the stack trace for re-translation, in the order of suspiciousness. 
+%and assembles their C source, Rust translation, and \texttt{\small stderr} context into a repair prompt for the LLM, which returns revised Rust implementations.
+%The suspiciousness score $sus(f)$ of a function $f$ is computed as: $sus(f)=\sum_{t \in FT} \sum_{i=1}^{n_t} \mathbf{1}[f = f_i^t] \cdot i$, where $FT$ is the set of failing tests, $f_i^t$ denotes the $i$-th function in the call trace of test $t$, and $\mathbf{1}[\cdot]$ is the indicator function. Functions are ranked in descending order of $w(f)$, and the top-$k$ candidates (with $k=3$ in our experiment) are selected for repair.
+%After each edit, the project is immediately rebuilt. If compilation fails, all modifications are reverted and the failing test is re-disabled before proceeding to the next case. If compilation succeeds, the executable is re-run. A persistent failure results in re-disabling the test or line and continuing the iteration, while a passing run promotes the final function of the call trace to a whitelist. 
+%The process terminates once all previously disabled tests have been revisited and attempted for debugging. According to the results, this method achieves high accuracy in localizing faulty functions within the translation, while remaining lightweight and fully automated.
+%For projects where our automated debugging algorithm failed to resolve all runtime errors, we enlisted an experienced Rust developer for manual debugging. The developer used our tool, which ranks suspicious functions, and had up to 10 hours per project to fix issues and pass tests
+
+%According to the developer, the suspicious function ranking tool proved highly effective, as translation errors were often concentrated within a small subset of functions, allowing targeted manual debugging. Through this manual debugging process, The developer were able to address several persistent translation challenges, such as memory reallocation errors arising from unsafe Rust operations and issues in complex, large functions where the LLM struggled to maintain consistent context.

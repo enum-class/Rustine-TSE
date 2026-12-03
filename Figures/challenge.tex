@@ -1,0 +1,99 @@
+\definecolor{softgreen}{RGB}{200,255,200}
+%\vspace{-6pt}
+\begin{tabular}{c}
+\begin{minipage}[t][][t]{0.95\columnwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+static unsigned char* GetMatch(unsigned char *scan, unsigned char *match,
+    unsigned char *end, unsigned char *safe_end){
+  // ... omitted code
+  } else {
+    while((*@\colorbox{yellow}{scan<safe_end}@*)  && (*@\colorbox{yellow}{*scan==*match}@*)) 
+        {(*@\colorbox{yellow}{scan++; match++;}@*)}
+  }
+  while ((*@\colorbox{yellow}{scan != end}@*) && (*@\colorbox{yellow}{*scan == *match}@*))
+    {(*@\colorbox{yellow}{scan++; match++;}@*)}
+  return scan;
+\end{lstlisting}
+\vspace{-15pt}
+{\centering\codefont (a)\par}
+\vspace{-5pt}
+\end{minipage}
+\\
+\begin{minipage}[t][][t]{0.95\columnwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+pub fn GetMatch<(*@\textquotesingle{}@*)a>(scan:&(*@\textquotesingle{}@*)a [u8], match_:&(*@\textquotesingle{}@*)a [u8],
+  end:&(*@\textquotesingle{}@*)a [u8], safe_end: &(*@\textquotesingle{}@*)a [u8])
+-> Option<&(*@\textquotesingle{}@*)a [u8]> {
+  // ... omitted code
+ } else {
+   while (scan_ptr as usize) < (safe_end.as_ptr() as usize)) {
+    (*@\colorbox{pink}{unsafe}@*) {
+    (*@\colorbox{pink}{if *scan\_ptr != *match\_ptr \{ break; \}}@*)
+    (*@\colorbox{pink}{scan_ptr = scan_ptr.add(1);}@*)
+    (*@\colorbox{pink}{match_ptr = match_ptr.add(1);}@*)
+    }
+  while (scan_ptr as usize) < (end_ptr as usize) {
+   (*@\colorbox{pink}{unsafe}@*) {
+    (*@\colorbox{pink}{if *scan\_ptr != *match\_ptr \{ break; \}}@*)
+    (*@\colorbox{pink}{scan\_ptr = scan\_ptr.add(1);}@*)
+    (*@\colorbox{pink}{match\_ptr = match\_ptr.add(1);}@*)
+    }
+\end{lstlisting}
+\vspace{-12pt}
+{\centering\codefont (b)\par}
+\vspace{-5pt}
+\end{minipage}
+\\
+\begin{minipage}[t][][t]{0.95\columnwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+static unsigned char* GetMatch(unsigned char *scan, unsigned char *match,
+    unsigned char *end, unsigned char *safe_end) {
+  offset_t scan_idx = 0, match_idx = 0;
+  // ... omitted code
+  } else {
+    while((*@\colorbox{softgreen}{\&scan[scan_idx]<safe\_end}@*) && 
+       (*@\colorbox{softgreen}{scan[scan\_idx]==match[match\_idx])}@*)
+      { scan_idx += 1; match_idx += 1; }
+  }
+  while (&scan[scan_idx] != end && scan[scan_idx] == match[match_idx])
+    { scan_idx += 1; match_idx += 1; }
+  // Update pointers here to keep the code alias safe
+  scan  = &scan[scan_idx];
+  match = &match[match_idx];
+  return scan;
+\end{lstlisting}
+\vspace{-10pt}
+{\centering\codefont (c)\par}
+\vspace{-5pt}
+\end{minipage}
+\\
+\begin{minipage}[t][][t]{0.95\columnwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+pub fn GetMatch<(*@\textquotesingle{}@*)a>(scan:&(*@\textquotesingle{}@*)a [u8], match_:&(*@\textquotesingle{}@*)a [u8],
+ end:&(*@\textquotesingle{}@*)a [u8], safe_end: &(*@\textquotesingle{}@*)a [u8])
+-> Option<&(*@\textquotesingle{}@*)a [u8]> {
+  let mut scan_idx  = 0; let mut match_idx = 0;
+  let safe_l = scan.len().saturating_sub(safe_end.len());
+  let end_l = scan.len().saturating_sub(end.len());
+  // ... omitted code
+ } else {
+  while scan_idx < safe_l && match_idx < match_.len() &&
+   scan[scan_idx] == match_[match_idx] {
+      (*@\colorbox{softgreen}{scan\_idx += 1; match\_idx += 1;}@*)
+    }
+  }
+  while scan_idx < end_l && match_idx < match_.len() && 
+   scan[scan_idx] == match_[match_idx] {
+    (*@\colorbox{softgreen}{scan\_idx += 1; match\_idx += 1;}@*)
+  }
+  Some(&scan[scan_idx..])
+\end{lstlisting}
+\vspace{-15pt}
+{\centering\codefont (d)\par}
+\end{minipage}
+\\
+\end{tabular}

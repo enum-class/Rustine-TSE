@@ -1,0 +1,40 @@
+\begin{minipage}{.98\columnwidth}
+\setminted{
+    frame=lines, framesep=0.5mm, baselinestretch=0.42,
+    fontsize=\scriptsize, breaklines, breakanywhere,
+    linenos, numbersep=2pt
+}
+% --- (a) bzip2 ---
+\begin{minted}[highlightlines={3}]{c}
+           -- bzip2 Source Code in C --
+void BZ_API(BZ2_bzclose) (BZFILE* b) {
+     fp = ((bzFile *)b)->handle;
+}
+\end{minted}
+\vspace{-7pt}
+\begin{minted}[highlightlines={3}]{rust}
+     -- Rustine Translation of bzip2 --
+pub fn BZ2_bzclose(b: Option<&mut BZFILE>) {
+     let fp=unsafe {*bz_fp.offset(fp_idx as isize)};
+}
+\end{minted}
+\vspace{-3pt}{\centering\scriptsize (a)\par}\vspace{-3pt}
+% --- (b) libtree ---
+\begin{minted}[highlightlines={2}]{c}
+         -- libtree Source Code in C --
+int in_exclude_list = soname != MAX_OFFSET_T && is_in_exclude_list(s->string_table.arr[soname_buf_offset]);
+\end{minted}
+\vspace{-7pt}
+\begin{minted}[highlightlines={4,5,8}]{rust}
+    -- Rustine Translation of libtree --
+let in_exclude_list = soname != u64::MAX && {
+    let soname_str = unsafe {
+        CStr::from_ptr(s.string_table.arr.as_ref()
+        .unwrap().as_ptr()
+        .add(soname_buf_offset) as *const i8)
+    };
+    is_in_exclude_list(Some(soname_str.to_str().unwrap())) != 0
+}
+\end{minted}
+\vspace{-3pt}{\centering\scriptsize (b)\par}
+\end{minipage}

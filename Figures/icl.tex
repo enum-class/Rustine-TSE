@@ -1,0 +1,258 @@
+\lstdefinelanguage{Rust}{
+    keywords={fn,let,mut,pub,match,Some,Option,Result,ref,return,impl,for,in,while,loop,if,else},
+    keywordstyle=\color{blue}\bfseries,
+    sensitive=true,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    commentstyle=\color{green!40!black},
+    stringstyle=\color{red},
+    morestring=[b]{"},
+}
+\definecolor{iclgreen}{RGB}{227,246,230}
+\definecolor{iclblue}{RGB}{219,230,253}
+\definecolor{iclred}{RGB}{255,220,220}
+
+\vspace{-8pt}
+\setlength{\fboxsep}{1pt}
+\begin{center}
+\begin{tabular}[t]{@{}p{0.30\textwidth}@{\hspace{0.02\textwidth}}p{0.32\textwidth}@{\hspace{0.02\textwidth}}p{0.30\textwidth}@{}}
+
+%% ROW 1
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=Rust]
+error[E0499]: cannot borrow `outref` as
+(*@\colorbox{iclblue}{mutable more than once}@*) (*@\colorbox{iclblue}{at a time}@*)
+   --> src/benchmark.rs:6:19
+   |
+5  | let row0 = (*@\colorbox{iclblue}{\&mut outref[0][..]}@*);
+   |                 ------ first mutable borrow occurs here
+6  | let row1 = (*@\colorbox{iclblue}{\&mut outref[1][..]}@*);
+   |                 ^^^^^^ second mutable borrow occurs here
+8  | let outputs_ref: &mut [&mut [f64]] = &mut [row0, row1, row2];
+   |                                            ---- first borrow
+   | later used here
+\end{lstlisting}
+\vspace{-10pt}\centering{\scriptsize{(a)}}
+\end{minipage}
+&
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=Rust]
+pub fn run_ti_ref(info: &TiIndicatorInfo, options: &[f64],
+  goal: i32) -> i32 {
+  // ...
+  let mut outref = OUTREF.lock().unwrap();
+  let row0 = (*@\colorbox{iclred}{\&mut outref[0][..]}@*);
+  let row1 = (*@\colorbox{iclred}{\&mut outref[1][..]}@*);
+  let row2 = (*@\colorbox{iclred}{\&mut outref[2][..]}@*);
+  let outputs_ref: &mut [&mut [f64]] =
+   (*@\colorbox{iclred}{\&mut [row0, row1, row2]}@*);
+  let ret = (info.indicator_ref)(
+    4000, Some(inputs_ref), Some(options), Some(outputs_ref)
+  );
+}
+\end{lstlisting}
+\vspace{-14pt}\centering{\scriptsize{(b)}}
+\end{minipage}
+&
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=Rust]
+pub fn run_ti_ref(info: &TiIndicatorInfo, options: &[f64], goal: i32
+) -> i32 {
+  // ...
+  let mut outref = OUTREF.lock().unwrap(); let rows = &mut *outref;
+  (*@\colorbox{iclgreen}{let (first, rest) = rows.split_at_mut(1);}@*)
+  (*@\colorbox{iclgreen}{let (second, third) = rest.split_at_mut(1);}@*)
+  let row0 = (*@\colorbox{iclgreen}{\&mut first[0][..]}@*);
+  let row1 = (*@\colorbox{iclgreen}{\&mut second[0][..]}@*);
+  let row2 = (*@\colorbox{iclgreen}{\&mut third[0][..]}@*);
+  let outputs_ref: &mut [&mut [f64]] = &mut [row0, row1, row2];
+  let ret = (info.indicator_ref)(
+    4000, Some(inputs_ref), Some(options), Some(outputs_ref));
+}
+\end{lstlisting}
+\vspace{-14pt}\centering{\scriptsize{(c)}}
+\end{minipage}
+
+\\[1em]
+
+%% ROW 2
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=Rust]
+error[E0499]: cannot borrow `data` as (*@\colorbox{iclblue}{mutable more}@*)
+(*@\colorbox{iclblue}{than once at a time}@*)
+   --> src/main.rs:5:14
+ 4 |  let outputs = &mut [
+   |  _______________-
+ 5 | |  (*@\colorbox{iclblue}{\&mut data[0][..]}@*),
+   | |       ---- first mutable borrow occurs here
+ 6 | |  (*@\colorbox{iclblue}{\&mut data[1][..]}@*),
+   | |       ^^^^ second mutable borrow occurs here
+ 7 | |  &mut data[2][..],
+ 8 | |     ];
+   | |_____- first borrow later used here
+\end{lstlisting}
+\vspace{-10pt}\centering{\scriptsize{(d)}}
+\end{minipage}
+&
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=Rust]
+fn process_data(
+  mut data: [[f64; 100]; 3]
+) {
+  let outputs = &mut [
+    &mut data[0][..],
+    &mut data[1][..],
+    &mut data[2][..],
+  ];
+  some_function(outputs);
+}
+\end{lstlisting}
+\vspace{2pt}\centering{\scriptsize{(e)}}
+\end{minipage}
+&
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=Rust]
+fn process_data(mut data: [[f64; 100]; 3]) {
+  (*@\colorbox{iclgreen}{let (first, rest) = data.split_at_mut(1);}@*)
+  (*@\colorbox{iclgreen}{let (second, third) = rest.split_at_mut(1);}@*)
+  let outputs =
+   &mut [&mut first[0][..], &mut second[0][..], &mut third[0][..]];
+  some_function(outputs);
+}
+\end{lstlisting}
+\vspace{19pt}\centering{\scriptsize{(f)}}
+\end{minipage}
+
+\end{tabular}
+\end{center}
+% \lstdefinelanguage{Rust}{
+%     keywords={fn,let,mut,pub,match,Some,Option,Result,ref,return,impl,for,in,while,loop,if,else},
+%     keywordstyle=\color{blue}\bfseries,
+%     sensitive=true,
+%     comment=[l]{//},
+%     morecomment=[s]{/*}{*/},
+%     commentstyle=\color{green!40!black},
+%     stringstyle=\color{red},
+%     morestring=[b]{"},
+% }
+% \definecolor{iclgreen}{RGB}{227,246,230}
+% \definecolor{iclblue}{RGB}{219,230,253}
+% \definecolor{iclred}{RGB}{255,220,220}
+% \vspace{-8pt}
+% \setlength{\fboxsep}{1pt}
+% \begin{center}
+% \begin{tabular}[t]{@{}p{0.46\textwidth}@{\hspace{0.04\textwidth}}p{0.5\textwidth}@{}}
+% \begin{minipage}[t]{\linewidth}
+% \begin{lstlisting}[language=Rust]
+% pub fn run_ti_ref(info: &TiIndicatorInfo, options: &[f64], goal: i32) -> i32 {
+%   // ...
+%   let mut outref = OUTREF.lock().unwrap();
+%   let row0 = (*@\colorbox{iclred}{\&mut outref[0][..]}@*);
+%   let row1 = (*@\colorbox{iclred}{\&mut outref[1][..]}@*);
+%   let row2 = (*@\colorbox{iclred}{\&mut outref[2][..]}@*);
+%   let outputs_ref: &mut [&mut [f64]] = (*@\colorbox{iclred}{\&mut [row0, row1, row2]}@*);
+%   let ret = (info.indicator_ref)(
+%     4000, Some(inputs_ref), Some(options), Some(outputs_ref)
+%   );
+% }
+% \end{lstlisting}
+% \vspace{-18pt}\centering{\scriptsize{(a)}}
+% \vspace{-9pt}
+% \end{minipage}
+% &
+% \begin{minipage}[t]{\linewidth}
+% \begin{lstlisting}[language=Rust]
+% error[E0499]: cannot borrow `outref` as (*@\colorbox{iclblue}{mutable more than once}@*)
+% (*@\colorbox{iclblue}{at a time}@*)
+%    --> src/benchmark.rs:6:19
+%    |
+% 5  | let row0 = (*@\colorbox{iclblue}{\&mut outref[0][..]}@*);
+%    |                 ------ first mutable borrow occurs here
+% 6  | let row1 = (*@\colorbox{iclblue}{\&mut outref[1][..]}@*);
+%    |                 ^^^^^^ second mutable borrow occurs here
+% 8  | let outputs_ref: &mut [&mut [f64]] = &mut [row0, row1, row2];
+%    |                                            ---- first borrow
+%    | later used here
+% \end{lstlisting}
+% \vspace{-13pt}\centering{\scriptsize{(b)}}
+% \vspace{-15pt}
+% \end{minipage}
+% \end{tabular}
+
+% \begin{tabular}[t]{@{}p{0.63\textwidth}@{\hspace{0.04\textwidth}}p{0.33\textwidth}@{}}
+% \begin{minipage}[t]{\linewidth}
+% \begin{tabular}[t]{@{}p{0.34\linewidth}@{\hspace{0.02\linewidth}}p{0.64\linewidth}@{}}
+% \begin{minipage}[t]{\linewidth}
+% \begin{lstlisting}[language=Rust]
+% fn process_data(
+%   mut data: [[f64; 100]; 3]
+% ) {
+%   let outputs = &mut [
+%     &mut data[0][..],
+%     &mut data[1][..],
+%     &mut data[2][..],
+%   ];
+%   some_function(outputs);
+% }
+% \end{lstlisting}
+% \vspace{-10pt}\centering{\scriptsize{(c)}}
+% \end{minipage}
+% &
+% \begin{minipage}[t]{\linewidth}
+% \begin{lstlisting}[language=Rust]
+% error[E0499]: cannot borrow `data` as (*@\colorbox{iclblue}{mutable more}@*)
+% (*@\colorbox{iclblue}{than once at a time}@*)
+%    --> src/main.rs:5:14
+%  4 |  let outputs = &mut [
+%    |  _______________-
+%  5 | |  (*@\colorbox{iclblue}{\&mut data[0][..]}@*),
+%    | |       ---- first mutable borrow occurs here
+%  6 | |  (*@\colorbox{iclblue}{\&mut data[1][..]}@*),
+%    | |       ^^^^ second mutable borrow occurs here
+%  7 | |  &mut data[2][..],
+%  8 | |     ];
+%    | |_____- first borrow later used here
+% \end{lstlisting}
+% \vspace{-9pt}\centering{\scriptsize{(d)}}
+% \end{minipage}
+% \end{tabular}
+% \vspace{6pt}
+% \begin{minipage}[t]{\linewidth}
+% \begin{lstlisting}[language=Rust]
+% fn process_data(mut data: [[f64; 100]; 3]) {
+%   (*@\colorbox{iclgreen}{let (first, rest) = data.split_at_mut(1);}@*)
+%   (*@\colorbox{iclgreen}{let (second, third) = rest.split_at_mut(1);}@*)
+%   let outputs = &mut [&mut first[0][..], &mut second[0][..], &mut third[0][..]];
+%   some_function(outputs);
+% }
+% \end{lstlisting}
+% \vspace{-19pt}\centering{\scriptsize{(e)}}
+% \end{minipage}
+% \end{minipage}
+% &
+% \begin{minipage}[t]{\linewidth}
+% \begin{lstlisting}[language=Rust]
+% pub fn run_ti_ref(info: &TiIndicatorInfo,
+%                   options: &[f64],
+%                   goal: i32
+% ) -> i32 {
+%   // ...
+%   let mut outref = OUTREF.lock().unwrap();
+%   let rows = &mut *outref;
+%   (*@\colorbox{iclgreen}{let (first, rest) = rows.split_at_mut(1);}@*)
+%   (*@\colorbox{iclgreen}{let (second, third) = rest.split_at_mut(1);}@*)
+%   let row0 = (*@\colorbox{iclgreen}{\&mut first[0][..]}@*);
+%   let row1 = (*@\colorbox{iclgreen}{\&mut second[0][..]}@*);
+%   let row2 = (*@\colorbox{iclgreen}{\&mut third[0][..]}@*);
+%   let outputs_ref: &mut [&mut [f64]]
+%     = &mut [row0, row1, row2];
+%   let ret = (info.indicator_ref)(
+%     4000, Some(inputs_ref),
+%     Some(options), Some(outputs_ref)
+%   );
+% }
+% \end{lstlisting}
+% \vspace{-13pt}\centering{\scriptsize{(f)}}
+% \end{minipage}
+% \end{tabular}
+% \end{center}

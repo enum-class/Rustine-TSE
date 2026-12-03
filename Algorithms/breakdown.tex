@@ -1,0 +1,69 @@
+\caption{\small{Large Function Breakdown}}
+\label{alg:function-breakdown}
+
+\KwInputs{Function $F$, Breakdown threshold $\theta_{f}$, Block threshold $\theta_{b}$}
+%\KwData{Function size threshold $\theta_{f}$}
+%\KwData{Block size threshold $\theta_{b}$}
+\KwOutput{Updated code with breakdown}
+\If{$|F| < \theta_{f}$}{
+    \Return{$F$}
+}
+%\tcp{Stage 1: Candidate Identification}
+$\mathit{candidates,helpers} \leftarrow \emptyset$\;
+\ForEach{$B$ in $F$}{
+    \If{$|B| > \theta_{b}$ \textbf{and} $\neg\textsc{HasEarlyExit}(B)$}{
+        $\mathit{candidates} \leftarrow \mathit{candidates} \cup \{B\}$\;
+    }
+}
+%\tcp{Stage 2: Dependency Analysis}
+\ForEach{$B \in \mathit{candidates}$}{
+    $V_{read},V_{write} \leftarrow \textsc{ExtractReadWriteVariables}(B)$\;
+    %$V_{write} \leftarrow \textsc{ExtractWriteVariables}(B)$\;
+    $B.\mathit{dependencies} \leftarrow V_{read} \cup V_{write}$\;
+    %$B.\mathit{dependencies} \leftarrow V_{deps}$\;
+     $\mathit{name} \leftarrow \text{``helper\_''} + F.\mathit{name} + \text{``\_''} + B.\mathit{identifier}$\;
+     $\mathit{params} \leftarrow \emptyset$\;
+     \ForEach{$v \in B.\mathit{dependencies}$}{
+        \eIf{$v \in V_{write}$}{
+            $\mathit{params} \leftarrow \mathit{params} \cup \{v^*\}$ \tcp{Pass by reference}
+        }{
+            $\mathit{params} \leftarrow \mathit{params} \cup \{v\}$ \tcp{Pass by value}
+        }
+    }
+    
+    $H \leftarrow \textsc{CreateFunction}(\mathit{name}, \mathit{params}, \text{void}, B.\mathit{body})$\;
+    $\mathit{helpers} \leftarrow \mathit{helpers} \cup \{H\}$\;
+}
+$\textsc{UpdateCode}(F,\mathit{helpers})$\;
+\Return{$F$}\;
+%\tcp{Stage 4: Call Site Replacement}
+\begin{comment}
+$F' \leftarrow F$ \tcp*{Create modified version of original function}
+\ForEach{candidate block $B \in \mathit{candidates}$}{
+    $H \leftarrow \textsc{GetCorrespondingHelper}(B, \mathit{helpers})$\;
+    $\mathit{args} \leftarrow \textsc{PrepareArguments}(B.\mathit{dependencies})$\;
+    $\mathit{call} \leftarrow \textsc{CreateFunctionCall}(H.\mathit{name}, \mathit{args})$\;
+    $\textsc{Replace}(F', B, \mathit{call})$\;
+}
+\Return{$\{F'\} \cup \mathit{helpers}$}\;
+\end{comment}
+
+
+\begin{comment}
+    %\tcp{Stage 3: Function Generation}
+\ForEach{candidate block $B \in \mathit{candidates}$}{
+    $\mathit{name} \leftarrow \text{``helper\_''} + F.\mathit{name} + \text{``\_''} + B.\mathit{identifier}$\;
+    $\mathit{params} \leftarrow \emptyset$\;
+    
+    \ForEach{variable $v \in B.\mathit{dependencies}$}{
+        \eIf{$v \in V_{write}$}{
+            $\mathit{params} \leftarrow \mathit{params} \cup \{v^*\}$ \tcp*{Pass by reference}
+        }{
+            $\mathit{params} \leftarrow \mathit{params} \cup \{v\}$ \tcp*{Pass by value}
+        }
+    }
+    
+    $H \leftarrow \textsc{CreateFunction}(\mathit{name}, \mathit{params}, \text{void}, B.\mathit{body})$\;
+    $\mathit{helpers} \leftarrow \mathit{helpers} \cup \{H\}$\;
+}
+\end{comment}

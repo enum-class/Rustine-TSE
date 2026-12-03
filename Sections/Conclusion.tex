@@ -1,0 +1,19 @@
+\section{Threats to the Validity}
+\label{sec:threats}
+
+\textbf{External Validity.}
+For generalizability, we evaluated \approach on $22$ projects from prior work's benchmarks and a popular C project. We compared \approach against nine notable baselines using the default LLMs of \approach (\llmv and \llmr) and the frontier models used by baselines.
+
+\textbf{Internal Validity.} 
+We manually augmented existing test suites, as all techniques rely on testing for translation validation. We evaluated translation quality using existing and new metrics, providing full details for transparency. Given the imbalance in the number of assertions, we report the results per project. 
+
+\textbf{Construct Validity.} We obtained the subjects from the artifacts of prior techniques to ensure version match. We identified several bugs in prior work's calculation of the metrics or targeted suppression of Clippy rules, fixed them, and used widely used tools to calculate the metrics.
+
+\section{Concluding Remarks}
+\label{sec:conclusion}
+We propose \approach for scalable and efficient translation of C repositories into idiomatic Rust.
+As the next step, we aim to ensure semantic equivalence across translations when concurrent implementations are present in C. This requires technical advances in the translation and validation of concurrent behavior across two different concurrency systems. 
+
+%\section{Data-Availability Statement}
+%The artifacts accompanying this paper are publicly available at ~\cite{website}. The repository includes: (1)~the complete intermediate and final outputs of each pipeline stage for all 23~benchmark projects and \emph{mimalloc}; (2)~the Rust translations produced by \approach and the alternative approaches evaluated in this paper; and (3)~all computed metrics (safety,
+%idiomaticity, readability, and functional equivalence) along with scripts to reproduce metric calculations from the provided translations. The end-to-end reproduction of translations requires the source code, which we plan to release under an open-source license upon publication. We intend to submit this artifact for Artifact Evaluation.

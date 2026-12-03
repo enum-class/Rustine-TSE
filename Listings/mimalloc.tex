@@ -1,0 +1,71 @@
+\begin{minipage}{.98\linewidth}
+
+    % --- C Source ---
+    \begin{minted}[
+        frame=lines,
+        framesep=1mm,
+        baselinestretch=0.47,
+        fontsize=\scriptsize,
+        breaklines,
+        breakanywhere,
+        linenos,
+        numbersep=2pt,
+        highlightlines={2-8}
+    ]{c}
+            -- mimalloc Source Code in C --
+static inline size_t mi_rotr(size_t x, size_t r) {
+#if (mi_has_builtin(rotateright64) ...
+... // omitted code
+#else
+ const unsigned int rshift =(unsigned int)(r) & (MI_SIZE_BITS - 1);
+ return ((x >> rshift) | (x << ((-rshift) & (MI_SIZE_BITS - 1))));
+}    \end{minted}
+    \vspace{-8pt}
+    \begin{minted}[
+        frame=lines,
+        framesep=1mm,
+        baselinestretch=0.47,
+        fontsize=\scriptsize,
+        breaklines,
+        breakanywhere,
+        linenos,
+        numbersep=2pt,
+        highlightlines={3-9}
+    ]{rust}
+             -- Rustine Translation --
+
+pub fn mi_rotr(x: usize, r: usize) -> usize {
+ const BITS_PER_BYTE: usize = 8; 
+ const SHIFT_MASK: usize= (1 << 3) * BITS_PER_BYTE - 1; 
+ let rshift = (r as u32) & (SHIFT_MASK as u32);
+ let lshift = (!rshift + 1) & (SHIFT_MASK as u32);
+ (x >> rshift) | (x << lshift)
+}
+    \end{minted}
+
+\end{minipage}
+% \hspace{0.01\linewidth}
+% \begin{minipage}{.98\linewidth}
+%     % --- Rustine translation ---
+%     \begin{minted}[
+%         frame=lines,
+%         framesep=1mm,
+%         baselinestretch=0.47,
+%         fontsize=\scriptsize,
+%         breaklines,
+%         breakanywhere,
+%         linenos,
+%         numbersep=2pt,
+%         highlightlines={3-9}
+%     ]{rust}
+%              -- Rustine Translation --
+
+% pub fn mi_rotr(x: usize, r: usize) -> usize {
+%  const BITS_PER_BYTE: usize = 8; 
+%  const SHIFT_MASK: usize= (1 << 3) * BITS_PER_BYTE - 1; 
+%  let rshift = (r as u32) & (SHIFT_MASK as u32);
+%  let lshift = (!rshift + 1) & (SHIFT_MASK as u32);
+%  (x >> rshift) | (x << lshift)
+% }
+%     \end{minted}
+% \end{minipage}

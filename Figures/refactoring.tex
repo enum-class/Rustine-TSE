@@ -1,0 +1,217 @@
+\definecolor{softgreen}{RGB}{200,255,200} 
+\vspace{-4pt}
+\begin{tabular}{c c c}
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+double const*
+genann_run(genann* ann, double* inputs){
+  double const* w = ann->weight;
+  double* o = ann->output + ann->inputs;
+  double const* i = ann->output;
+  // ... omitted code
+  for (j = 0; j < ann->outputs; (*@\colorbox{pink}{++j}@*)){
+    double sum = (*@\colorbox{pink}{*w++}@*) * -1.0;    
+    
+    for (k = 0; k < ann->inputs; (*@\colorbox{pink}{++k}@*)
+    {
+      sum += (*@\colorbox{pink}{*w++}@*) * i[k];
+
+    }
+    (*@\colorbox{pink}{*o++}@*) = genann_act_output(ann, sum);
+  }
+\end{lstlisting}
+\vspace{-8pt}
+\end{minipage}
+&
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+double const*
+genann_run(genann* ann, double* inputs){
+  double const* w = ann->weight;
+  double* o = ann->output + ann->inputs;
+  double const* i = ann->output;
+  // ... omitted code
+  for (j=0;j < ann->outputs;(*@\colorbox{softgreen}{j += 1}@*)){
+    double sum = *w * -1.0;
+    (*@\colorbox{yellow}{w += 1}@*);
+    for (k = 0;k < ann->inputs;(*@\colorbox{softgreen}{k += 1}@*))
+    {
+      sum += *w * i[k];
+      (*@\colorbox{yellow}{w += 1}@*);
+    }
+    *o = genann_act_output(ann, sum);
+    (*@\colorbox{yellow}{o += 1}@*);
+  }
+\end{lstlisting}
+\vspace{-8pt}
+\end{minipage}
+&
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+double const*
+genann_run(genann* ann, double* inputs){
+  (*@\colorbox{softgreen}{offset_t w_idx = 0;}@*)
+  (*@\colorbox{softgreen}{offset_t o_idx = 0;}@*)
+  double const* w = ann->weight;
+  double* o = ann->output + ann->inputs;
+  double const* i = ann->output;
+  // ... omitted code
+  for (j = 0; j < ann->outputs; j += 1){
+    (*@\colorbox{softgreen}{double sum = w[w_idx] * -1.0;}@*)
+    (*@\colorbox{softgreen}{w_idx += 1;}@*)
+    for (k = 0; k < ann->inputs;k+=1){
+      (*@\colorbox{softgreen}{sum += w[w_idx] * i[k];}@*)
+      (*@\colorbox{softgreen}{w_idx += 1;}@*)
+    }
+    (*@\colorbox{softgreen}{o[o_idx]=genann_act_output(ann,sum);}@*)
+    (*@\colorbox{softgreen}{o_idx += 1;}@*)
+\end{lstlisting}
+\vspace{-8pt}
+\end{minipage}
+\vspace{-4pt}
+\\
+% \begin{comment}
+\vspace{-4pt} & \vspace{-4pt}\codefont (a) & %\vspace{-4pt}
+\\
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+static struct url_key_value*
+parse_query_string(url_t* url) {
+  unsigned int elements = 1;
+  // ...
+  if (*url->end == '/')
+    url->end++;
+  // ...
+  char *p = url->begin;
+  for (;(*@\colorbox{pink}{p != url->end}@*); (*@\colorbox{pink}{++p}@*)) {
+    if (*p == '&' || *p == ';') {
+      (*@\colorbox{pink}{++elements}@*);
+    }
+  }
+  url->begin = p;
+\end{lstlisting}
+\vspace{-6pt}
+\end{minipage}
+&
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+static struct url_key_value*
+parse_query_string(url_t* url) {
+  unsigned int elements = 1;
+  // ...
+  if (*url->end == '/')
+    url->end += 1;
+  // ...
+  char *p = url->begin;
+  for (;(*@\colorbox{yellow}{p != url->end}@*);(*@\colorbox{yellow}{p += 1}@*)){
+    if (*p == '&' || *p == ';') {
+      (*@\colorbox{softgreen}{elements += 1;}@*)
+    }
+  }
+  url->begin = p;
+\end{lstlisting}
+\vspace{-6pt}
+\end{minipage}
+&
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[basicstyle=\codefont\ttfamily]
+static struct url_key_value*
+parse_query_string(url_t* url){
+  unsigned int elements = 1;
+  (*@\colorbox{softgreen}{offset_t begin_idx = 0}@*);
+  (*@\colorbox{softgreen}{offset_t end_idx = 0}@*);
+  // ...
+  if (url->end[end idx] == '/')
+    end_idx += 1;
+  // ...
+  (*@\colorbox{softgreen}{char* p = \&(url->begin[begin_idx])}@*);
+  (*@\colorbox{softgreen}{offset_t p_idx = 0}@*);
+  for (;(*@\colorbox{softgreen}{\&p[p_idx]!=\&url->end[end_idx]}@*);(*@\colorbox{softgreen}{p_idx+=1}@*))
+    if ((*@\colorbox{softgreen}{p[p_idx]}@*)== '&' || (*@\colorbox{softgreen}{p[p_idx]}@*)== ';')
+      elements += 1;
+  (*@\colorbox{softgreen}{url->begin = \&p[p_idx]; begin_idx = 0}@*);
+  // ...
+  (*@\colorbox{softgreen}{url->begin = \&(url->begin[begin_idx])}@*);
+  (*@\colorbox{softgreen}{url->end = \&(url->end[end_idx])}@*);
+\end{lstlisting}
+\vspace{-6pt}
+\end{minipage}
+\vspace{-8pt}
+\\
+\vspace{-4pt} & \codefont (b) & \vspace{12pt}
+
+
+
+
+\begin{comment}
+\\
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[]
+static unsigned long
+CRC(const unsigned char* data,
+    size_t size)
+{
+  unsigned long result = 0xFFFFFFFFUL;
+  for (; size > 0; --size)
+  {
+    result = 
+      crc32_table[(result ^ (*@\colorbox{pink}{*data++}@*))
+        & 0xFF] ^ (result >> 8);
+  }
+  return result ^ 0xFFFFFFFFUL;
+}
+\end{lstlisting}
+\vspace{-3mm}
+\end{minipage}
+&
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[]
+static unsigned long
+CRC(const unsigned char* data,
+    size_t size) {
+  unsigned long result = 0xFFFFFFFFUL;
+  for (; size > 0; size -= 1) {
+    result =
+      crc32_table[(result ^ (*@\colorbox{softgreen}{*data}@*))
+      & 0xFF] ^ (result >> 8);
+      (*@\colorbox{yellow}{data += 1;}@*)
+  }
+  return result ^ 0xFFFFFFFFUL;
+}
+\end{lstlisting}
+\vspace{-3mm}
+\end{minipage}
+&
+\begin{minipage}[t][][t]{0.3\textwidth}
+\setlength{\fboxsep}{1pt}
+\begin{lstlisting}[]
+static unsigned long
+CRC(const unsigned char* data,
+    size_t size){
+  (*@\colorbox{softgreen}{offset_t data_idx = 0}@*);
+  unsigned long result = 0xFFFFFFFFUL;
+  for (; size > 0; size -= 1) {
+    result =
+      crc32_table[
+       (result ^ (*@\colorbox{softgreen}{data[data_idx]}@*))
+       & 0xFF] ^ (result >> 8);
+      (*@\colorbox{softgreen}{data_idx += 1;}@*)
+  }
+  return result ^ 0xFFFFFFFFUL;
+}
+\end{lstlisting}
+\vspace{-3mm}
+\end{minipage}
+\\
+\ &  \tiny(c) & 
+\end{comment}
+\\
+\end{tabular}

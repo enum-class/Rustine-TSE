@@ -1,0 +1,95 @@
+\vspace{-5pt}
+\subsection{RQ3. Effectiveness of the Refactoring and Adaptive ICL}
+\label{subsec:rq-ablation}
+
+\begin{figure}[t]
+  \centering
+  %\vspace{-20pt}
+  \includegraphics[width=0.55\linewidth]{Figures/icl-distribution.pdf}
+  \vspace{-5pt}
+  \caption{Distribution of error types requiring ICL examples}
+  \vspace{-5pt}
+  %le\vspace{-15pt}
+  \label{fig:icl-distribution}
+\end{figure}
+%To investigate the effectiveness of pointer operation resolution, we 
+To isolate the contribution of each refactoring stage, we run two ablations,
+%and compare against the full \approach pipeline (Figure~\ref{fig:ablation}) 
+restricted to the 14 subjects with at least one pointer-arithmetic or unsafe construct to refactor: (1) removing only the post-translation refactoring; (2) removing both pre- and post-translation refactoring. The former isolates the impact of post-translation refactoring, and the latter further isolates the impact of pre-translation refactoring on the overall quality.
+
+Removing post-translation refactoring \textbf {increases} pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ by $4.8\%$, $13.3\%$/$23.0\%$, and $\langle 17.2\%, 1.1\%, 28.1\% \rangle$. 
+%Thus, post-refactoring is effective in cleaning up residual safety issues after the initial translation.
+%After removing post-translation refactoring, pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ \textbf{increase} by $4.8\%$, $13.3\%$/$23.0\%$, and $\langle 17.2\%, 1.1\%, 28.1\% \rangle$. Thus, post-refactoring is effective in cleaning up residual safety issues after the initial translation.
+Removing both stages \textbf{explodes safety issues}. On average (over 14 subjects), the number of pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ increases by $70.9\%$, $109.6\%$/$200.0\%$, and $\langle 102.2\%, 102.0\%, 114.3\% \rangle$ relative to full \approach. This confirms that pre-translation pointer-arithmetic refactoring is the dominant driver of safety and idiomaticity: without it, the LLM reproduces or introduces the pointer operations and unsafe constructs that the refactoring is designed to eliminate.
+
+\approach observed 79 Rust errors\footnote{A large number of errors like advanced generics, advanced async usage, const generics, and procedural macro internals, which do not appear when mechanistically translating from C to Rust.}. Simpler errors, e.g., missing imports,
+%or forgetting \texttt{\small{mut}}, 
+can be resolved by \emph{general LLM} through re-prompting. However, \textbf{$16$ errors were notably challenging, requiring the generation or retrieval of $39$ ICL examples}. Figure~\ref{fig:icl-distribution} shows the distribution and prevalence of these error types. E0277, E0599, and E0308 have deep issues in trait bounds or generic assumptions. Errors like E0499, E0502, E0503, E0507, E0597, and E0382 arise from Rust’s ownership and borrowing rules; fixing them requires changing the control flow, shortening the borrow scopes, redesigning data access patterns, or introducing cloning/intermediate variables. 
+Figure~\ref{fig:iclflow} shows that adaptive ICL resolves a substantial portion of failures in subsequent repair rounds: during the second transition phase, when adaptive ICL examples are introduced, most of the remaining compile issues are resolved, and nearly all residual failures are fixed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%77.12\%.
+
+%The results of this experiment are presented in Figure \ref{fig:codeq}. The 12 selected subjects in Figure \ref{fig:codeq} visually compare the output of \approach (red polygon) against the ablation version (teal polygon) across several key metrics.
+%A clear and consistent pattern emerges: the ablation results are substantially larger across all unsafe-related axes, indicating a marked regression in translation quality when refactoring is disabled. 
+%Figure\ref{fig:refactoring} illustrates impact of this refactoring with a concrete example.
+%These results unequivocally demonstrate the effectiveness of our pointer arithmetic refactoring. 
+%\tianran{Do we need the figure for ablation? We already have the table...}
+
+\begin{comment}
+\begin{table*}[t]
+    \scriptsize
+    \centering
+    \caption{Importance of pointer arithmetic refactoring in \approach. Abbreviations in the table stand for \textbf{RP}: Raw Pointers. 
+    \reyhan{this table and figure 13 show the same information. I prefer figure over table, but that figure is not readable. You need to move it to drawings and adjust the font there}
+    }
+    \vspace{-10pt}
+    \input{Tables/Ablation-Pointer}
+    \vspace{-10pt}
+    \label{table:ablation}
+\end{table*}
+\end{comment}
+
+
+

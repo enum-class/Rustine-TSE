@@ -1,0 +1,121 @@
+\begin{minipage}{.98\columnwidth}
+
+    % --- C Source ---
+    \begin{minted}[
+        frame=lines,
+        framesep=1mm,
+        baselinestretch=0.47,
+        fontsize=\footnotesize,
+        breaklines,
+        breakanywhere,
+        linenos,
+        numbersep=2pt,
+        highlightlines={3}
+    ]{c}
+         -- tulipindicator Source Code in C --
+struct ti_indicator_info ti_indicators[] = {
+    { "abs", "Vector Absolute Value", ti_abs_start, ti_abs, 0, TI_TYPE_SIMPLE, 1, 0, 1, { "real", 0 }, { "", 0 }, { "abs", 0 }, 0, 0, 0 },
+    \end{minted}
+    
+    \vspace{-8pt}
+    \begin{minted}[
+        frame=lines,
+        framesep=1mm,
+        baselinestretch=0.47,
+        fontsize=\footnotesize,
+        breaklines,
+        breakanywhere,
+        linenos,
+        numbersep=2pt,
+        highlightlines={7}
+    ]{rust}
+              -- Rustine Translation --
+lazy_static ! {
+ pub static ref TI_INDICATORS
+  : Mutex<Vec<TiIndicatorInfo>> = {
+   let mut indicators = Vec::new ();
+   let empty_indicator = unsafe{ zeroed::<TiIndicatorInfo>() };
+   indicators.push(empty_indicator);
+   Mutex::new (indicators)
+};}
+    \end{minted}
+    \vspace{-8pt}
+
+    % ----- Rustine Debug -----
+    \begin{minted}[
+        frame=lines,
+        framesep=1mm,
+        baselinestretch=0.47,
+        fontsize=\footnotesize,
+        breaklines,
+        breakanywhere,
+        linenos,
+        numbersep=2pt,
+        highlightlines={6-13}
+    ]{rust}
+         -- Manually Debugged Translation --
+lazy_static ! {
+ pub static ref TI_INDICATORS
+    : Mutex<Vec<TiIndicatorInfo>> = {
+     let mut indicators = Vec::new ();
+     indicators.push(
+       TiIndicatorInfo {
+        name: Some("abs".to_string()),
+        full_name: Some("Vector Absolute Value".to_string()),
+        start: Some(Box::new(|slice: &[f64]|
+            { ti_abs_start(Some(slice))})
+            as Box<dyn Fn(&[f64]) -> i32>),
+        indicator: ti_abs,
+        ... //omitted code
+      }
+    \end{minted}
+
+\end{minipage}
+
+% \begin{minipage}{.47\linewidth}
+% \begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\scriptsize,
+%     breaklines, breakanywhere, linenos,numbersep=2pt,
+%     highlightlines={7-14}]{rust}
+%          -- Manually Debugged Translation --
+
+% lazy_static ! {
+%  pub static ref TI_INDICATORS
+%     : Mutex<Vec<TiIndicatorInfo>> = {
+%      let mut indicators = Vec::new ();
+%      indicators.push(
+%        TiIndicatorInfo {
+%         name: Some("abs".to_string()),
+%         full_name: Some("Vector Absolute Value".to_string()),
+%         start: Some(Box::new(|slice: &[f64]|
+%             { ti_abs_start(Some(slice))})
+%             as Box<dyn Fn(&[f64]) -> i32>),
+%         indicator: ti_abs,
+%         ... //omitted code
+%       }
+
+% \end{minted}
+% \end{minipage}\hfill
+% \begin{minipage}{.46\linewidth}
+% \begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\scriptsize,
+%         breaklines, breakanywhere, linenos,numbersep=2pt,
+%         highlightlines={3}]{c}
+%          -- tulipindicator Source Code in C --
+% struct ti_indicator_info ti_indicators[] = {
+%     { "abs", "Vector Absolute Value", ti_abs_start, ti_abs, 0, TI_TYPE_SIMPLE, 1, 0, 1, { "real", 0 }, { "", 0 }, { "abs", 0 }, 0, 0, 0 },
+%  ... //omitted code
+%     \end{minted}
+%     \vspace{-8pt}
+% \begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+%     breaklines, breakanywhere, linenos,numbersep=2pt,framesep=1mm,
+%     highlightlines={7}]{rust}
+%               -- Rustine Translation --
+% lazy_static ! {
+%  pub static ref TI_INDICATORS
+%   : Mutex<Vec<TiIndicatorInfo>> = {
+%    let mut indicators = Vec::new ();
+%    let empty_indicator = unsafe{ zeroed::<TiIndicatorInfo>() };
+%    indicators.push(empty_indicator);
+%    Mutex::new (indicators)
+% };}
+% \end{minted}
+% \end{minipage}\hfill

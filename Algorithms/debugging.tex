@@ -1,0 +1,53 @@
+\SetKwProg{Fn}{Function}{}{}
+\caption{\small Automated Debugging Loop}
+\label{alg:llm-debug}
+\DontPrintSemicolon
+\SetAlgoLined
+
+\KwInputs{Rust Project $P$, Rust Test Suite $T$}
+
+
+  $\textit{commented}\gets[\,]$; change dir to $P$\;
+
+  \While{true}{
+    \_,\_,rc $\gets$ \textsc{Build}$(P)$;\\
+    $S$, stderr, rc $\gets$ \textsc{RunAndTrace}$(E)$;\\
+    \uIf{$rc=0$}{break}
+    (f,tag) $\gets$ \textsc{DisableFailingTest}(stderr);\\
+    append (f,tag) to $\textit{commented}$
+  }
+
+  $i\gets0$; $WL\gets\{\}$\;
+
+  \While{$i < |\textit{commented}|$}{
+    uncomment $\textit{commented}[i]$;\\
+    $S$, stderr, rc $\gets$ \textsc{RunAndTrace}$(E)$;\\
+    \uIf{$rc=0$}{$i\gets i+1$; continue}
+
+    sus $\gets$ \textsc{SuspectsFromTrace}$(S,WL,3)$;\\
+    prepare prompt with C code, Rust code, stderr;\\
+    resp $\gets$ LLM(prompt); apply edits;\\
+    rc $\gets$ \textsc{Build}$(P)$;\\
+    \uIf{$rc\neq0$}{revert edits; disable test again}
+    \ElseIf{run $E$ fails}{disable test again}
+    \Else{add last $S$ element to $WL$}
+    $i\gets i+1$
+  }
+
+\Fn{\textsc{Build}$(P)$}{
+   run \texttt{cargo build}; return (rc, stderr, stdout)
+}
+
+\Fn{\textsc{RunAndTrace}$(E)$}{
+  execute $E$; extract call stack $S$, stderr, and return code $rc$
+}
+
+\Fn{\textsc{DisableFailingTest}$(stderr)$}{
+  locate failing line/test from \texttt{stderr} and comment it out,
+  return $(file,tag)$
+}
+
+\Fn{\textsc{SuspectsFromTrace}$(S,WL,k)$}{
+  from end of $S$, collect up to $k$ functions not in whitelist $WL$
+}
+

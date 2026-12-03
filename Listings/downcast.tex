@@ -1,0 +1,44 @@
+\begin{minipage}{.46\linewidth}
+\begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\scriptsize,
+        breaklines, breakanywhere, linenos,numbersep=2pt,
+        highlightlines={4}]{c}
+         ---------- C SOURCE ----------
+avlnode *avl_find(avltree *avlt, void *data) {
+    ...
+    cmp = avlt->compare(data, p->data);
+    ...
+}
+    \end{minted}
+    \vspace{-8pt}
+\begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\scriptsize,
+    breaklines, breakanywhere, linenos,numbersep=2pt,
+    highlightlines={4,5}]{rust}
+    ---------- RUSTINE TRANSLATION ----------
+pub fn avl_find<'a>(avlt: &'a AvlTree, data: &dyn std::any::Any) -> Option<&'a AvlNode> {
+    ...
+    let cmp = avlt.compare.as_ref()?.
+        as_ref()(data, p.data.as_ref()?);
+    ...
+}
+\end{minted}
+\end{minipage}\hfill
+\begin{minipage}{.49\linewidth}
+\begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+    breaklines, breakanywhere, linenos,numbersep=2pt,
+    highlightlines={5-10}]{rust}
+    ---------- MANUAL DEBUGGED CODE ----------
+
+pub fn avl_find<'a>(avlt: &'a AvlTree, data: Option<&Mydata>) -> Option<&'a AvlNode> {
+    ...
+
+    let cmp = (avlt.compare)(
+        data,
+        p.data.as_ref().map(|data| {
+            data.downcast_ref::<Mydata>().expect("Failed")
+            }),
+    );
+
+    ...
+}
+\end{minted}
+\end{minipage}\hfill

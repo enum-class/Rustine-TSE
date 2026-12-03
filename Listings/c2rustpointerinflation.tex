@@ -1,0 +1,38 @@
+% \begin{tabular}{c}
+% \toprule
+% {\tiny c2rust translation of xzoom code. \vspace{-1mm}} \\
+% \hline \\
+\begin{minipage}[t][][t]{0.48\textwidth}
+\begin{minted}[frame=lines,framesep=1.1mm,baselinestretch=0.47, fontsize=\footnotesize,
+        breaklines, breakanywhere, linenos,numbersep=2pt,
+        highlightlines={4,5}]{c}
+             -- xzoom Source Code in C --
+             
+(T *)(&ximage[t]
+    ->data[(ximage[t]->xoffset + (x)) * sizeof(T) +
+        (y)*ximage[t]->bytes_per_line])
+    \end{minted}
+\vspace{-8pt}
+    \begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\footnotesize,
+        breaklines, breakanywhere, linenos,numbersep=2pt,
+        highlightlines={5}]{rust}
+           -- C2Rust Translation of xzoom --
+&mut *((**ximage.as_mut_ptr().offset(
+            1 as libc::c_int as isize))
+           .data)
+     .offset((((**ximage.as_mut_ptr().offset(
+            1 as libc::c_int as isize))
+            .xoffset +
+        0 as libc::c_int) as libc::c_ulong)
+            .wrapping_mul(
+                ::core::mem::size_of::<libc::c_uchar>()
+                    as libc::c_ulong, )
+            .wrapping_add(
+                (j * magy *
+                (**ximage.as_mut_ptr().offset(
+                    1 as libc::c_int as isize))
+                    .bytes_per_line)
+                    as libc::c_ulong, ) as isize, )
+    as *mut libc::c_char as *mut libc::c_uchar;
+    \end{minted}
+\end{minipage}

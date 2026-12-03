@@ -1,0 +1,75 @@
+\begin{minipage}{.48\linewidth}
+    % --- C Source ---
+    \begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+        breaklines, breakanywhere, linenos,numbersep=2pt,
+        highlightlines={8,11}]{c}
+              -- qsort Source Code in C --
+int partition(int arr[], int low, int high) {
+  int pivot = arr[high];
+  int i = low - 1;
+  for (int j = low; j <= (high - 1); j += 1) {
+    if (arr[j] <= pivot) {
+      i += 1;
+      swap(&arr[i], &arr[j]);
+    }
+  }
+  swap(&arr[i + 1], &arr[high]);
+  return i + 1;
+}
+    \end{minted}
+    \vspace{-6pt}
+    % --- Rustine Translation ---
+    \begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+        breaklines, breakanywhere, linenos,numbersep=2pt,
+        highlightlines={8-9,13-14}]{rust}
+             -- Rustine Translation --
+pub fn partition(arr: &mut [i32], low: usize, high: usize) -> usize {
+  let pivot = arr[high];
+  let mut i = low as i32 - 1;
+  for j in low..high {
+    if arr[j] <= pivot {
+      i += 1;
+      let (a, b) = arr.split_at_mut(j);
+      swap(&mut a[i as usize], &mut b[0]);
+    }
+  }
+  let final_pos = (i + 1) as usize;
+  let (a, b) = arr.split_at_mut(high);
+  swap(&mut a[final_pos], &mut b[0]);
+  final_pos
+}
+    \end{minted}
+\end{minipage}\hspace{0.01\linewidth}
+\begin{minipage}{.48\linewidth}
+    % --- Rustine Debug ---
+    \begin{minted}[frame=lines,framesep=1mm,baselinestretch=0.47, fontsize=\scriptsize,
+        breaklines, breakanywhere, linenos,numbersep=2pt,
+        highlightlines={12-16,20-24}]{rust}
+              -- Rustine Debugging --
+pub fn partition(arr: &mut [i32], low: usize, high: usize) -> usize {
+  if arr.is_empty() || low > high || high >= arr.len() {
+    panic!("Invalid array bounds in partition");
+  }
+  let pivot = arr[high];
+  let mut i = low as i32 - 1;
+  for j in low..high {
+    if arr[j] <= pivot {
+      i += 1;
+      let i_usize = i as usize;
+      if i_usize < j {
+        let (left, right) = arr.split_at_mut(j);
+        swap(&mut left[i_usize], &mut right[0]);
+      }
+      // if i_usize == j, no swap needed
+    }
+  }
+  let final_pos = (i + 1) as usize;
+  if final_pos < high {
+    let (left, right) = arr.split_at_mut(high);
+    swap(&mut left[final_pos], &mut right[0]);
+  }
+  // If final_pos == high, no swap needed
+  final_pos
+}
+    \end{minted}
+\end{minipage}

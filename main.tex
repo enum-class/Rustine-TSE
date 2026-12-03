@@ -1,0 +1,32 @@
+\documentclass[10pt,conference]{IEEEtran}
+
+\input{macros}
+
+\begin{document}
+
+\title{Scalable Repository-Level C to Rust Translation}
+
+\author{}
+
+\maketitle
+
+\begin{abstract}
+This paper proposes \approach for effective and efficient repository-level C to idiomatic Rust translation. \approach benefits from a novel algorithm to resolve \emph{pointer arithmetic} prior to translation, and tackles challenging corner cases through \emph{adaptive in-context example generation and retrieval}. \approach employs a \emph{two-tier prompting strategy} to affordably scale translations to real-world repositories. Evaluating on a diverse set of $22$ C programs, \approach can automatically generate fully compilable, buildable, and runnable Rust code with no non-assertion crashes. The translations pass $89.5\%$ of \num{1301516} assertions, given tests with an average function/line coverage of $81.5\%$/$80.1\%$. The average translation cost by \approach is $\$0.83$ (min=$\$0.26$, max=$\$5.91$). Compared to nine other techniques, \approach translations are safer (fewer raw pointers, pointer arithmetic, and unsafe constructs), more idiomatic (fewer Rust linter violations), and more readable. None of the prior translation-from-scratch techniques (neurosymbolic or agentic) can automatically achieve 100\% compilation, even on the smallest projects, using the same LLMs as \approach. Using stronger models, \approach still outperforms alternative approaches with considerably lower cost.
+\end{abstract}
+
+\input{Sections/Introduction}
+\input{Sections/Approach}
+\input{Sections/Evaluation}
+\input{Sections/RelatedWork}
+\input{Sections/Conclusion}
+
+\section{Data Availability}
+\label{sec:data-availability}
+The artifacts of this paper are publicly available at \cite{website}.
+%\bibliographystyle{ACM-Reference-Format}
+%\bibliography{sample-base}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
