@@ -1,0 +1,272 @@
+% Standalone overview figure of the Rustine pipeline (not included in main.tex).
+% Build: pdflatex pipeline-overview.tex
+\documentclass[border=4pt]{standalone}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{fontawesome5}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.arrows,shapes.geometric,calc,backgrounds}
+
+% ---------- palette (inspired by sample_pipeline.png) ----------
+\definecolor{panelGrey}{HTML}{F1F1F1}
+\definecolor{panelPink}{HTML}{F9E3E3}
+\definecolor{panelBlue}{HTML}{E5EDF6}
+\definecolor{panelYellow}{HTML}{FAF2DD}
+\definecolor{boxFill}{HTML}{E2E0EE}
+\definecolor{accPink}{HTML}{F5CFCF}
+\definecolor{accBlue}{HTML}{CCDCEF}
+\definecolor{accYellow}{HTML}{F5E5B8}
+\definecolor{accGrey}{HTML}{DADADA}
+\definecolor{slate}{HTML}{4A5068}
+\definecolor{ink}{HTML}{2E3345}
+\definecolor{subInk}{HTML}{5E6378}
+\definecolor{flowPink}{HTML}{F3C1C1}
+\definecolor{flowBlue}{HTML}{BCD0E8}
+\definecolor{flowYellow}{HTML}{EFD9A0}
+\definecolor{orangeArrow}{HTML}{D99A3E}
+\definecolor{codeBg}{HTML}{F3F3F3}
+\definecolor{kwc}{HTML}{1F3FA8}
+\definecolor{strc}{HTML}{A0306A}
+\definecolor{nFn}{HTML}{B7C6E8}
+\definecolor{nSt}{HTML}{CDE3C5}
+\definecolor{nGl}{HTML}{F5E0AC}
+\definecolor{nTy}{HTML}{F1C6AE}
+\definecolor{failRed}{HTML}{B8423C}
+\definecolor{passGreen}{HTML}{3C8A4E}
+\definecolor{rustOrange}{HTML}{A8400F}
+\definecolor{cBlue}{HTML}{3A5C9C}
+
+\newcommand{\kw}[1]{\textcolor{kwc}{\textbf{#1}}}
+\newcommand{\lno}[1]{\textcolor{subInk}{#1}~~}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    panel/.style={rounded corners=14pt, draw=none},
+    sbox/.style={draw=slate, line width=0.9pt, fill=boxFill, rounded corners=2pt,
+                 align=center, inner sep=3pt, text=ink},
+    flow/.style={-{Stealth[length=6pt,width=5pt]}, line width=1.1pt, draw=ink!85},
+    thinflow/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt, draw=ink!80},
+    group/.style={draw=ink, line width=0.9pt, dash pattern=on 4pt off 2.5pt},
+    plus/.style={circle, draw=failRed!80, line width=0.8pt, fill=white, inner sep=0pt,
+                 minimum size=9pt, font=\scriptsize\bfseries, text=failRed!80},
+    big/.style={single arrow, draw=ink!80, line width=0.8pt, fill=orangeArrow,
+                minimum width=17pt, single arrow head extend=5pt, minimum height=26pt,
+                inner sep=0pt},
+    plabel/.style={font=\sffamily\bfseries\large, text=ink},
+    alabel/.style={font=\sffamily\bfseries\large, text=ink},
+    stagelab/.style={font=\sffamily\bfseries\itshape\large, text=ink},
+    note/.style={font=\sffamily\footnotesize\itshape, text=subInk},
+    unit/.style={draw=slate, line width=0.8pt, fill=boxFill, rounded corners=2pt,
+                 minimum height=0.42cm, inner sep=1pt, font=\rmfamily\small\itshape, text=ink},
+]
+
+% ---------- helpers ----------
+% \stepbox[fill]{name}{(x,y)}{width}{title}{subtitle}
+\newcommand{\stepbox}[6][boxFill]{%
+  \node[sbox, fill=#1, text width=#4, minimum height=0.82cm] (#2) at #3
+    {{\rmfamily\bfseries\normalsize #5}\\[-1.5pt]{\sffamily\scriptsize\color{subInk}#6}};}
+\newcommand{\onebox}[5][boxFill]{%
+  \node[sbox, fill=#1, text width=#4, minimum height=0.52cm] (#2) at #3
+    {{\rmfamily\bfseries\normalsize #5}};}
+
+% =====================================================================
+% PANELS
+% =====================================================================
+\fill[panel, panelGrey]   (0.0,0) rectangle (5.0,7.0);
+\fill[panel, panelPink]   (6.0,0) rectangle (11.5,7.0);
+\fill[panel, panelBlue]   (12.5,0) rectangle (19.3,7.0);
+\fill[panel, panelYellow] (20.3,0) rectangle (25.9,7.0);
+
+\node[plabel] at (2.5,0.45)   {Code Normalization};
+\node[plabel] at (8.75,0.45)  {Dependence Analysis};
+\node[plabel] at (15.9,0.45)  {Two-Tier Translation};
+\node[plabel] at (23.1,0.45)  {Validation \& Debugging};
+
+\node[stagelab] at (2.5,-0.45)  {Stage 1};
+\node[stagelab] at (8.75,-0.45) {Stage 2};
+\node[stagelab] at (15.9,-0.45) {Stage 3};
+\node[stagelab] at (23.1,-0.45) {Stage 4};
+
+\node[big] at (5.5,3.5)  {};
+\node[big] at (12.0,3.5) {};
+\node[big] at (19.8,3.5) {};
+\node[big] at (26.4,3.5) {};
+
+% =====================================================================
+% STAGE 1 -- Code normalization
+% =====================================================================
+\stepbox[accGrey]{pre}{(2.5,5.85)}{3.7cm}{C Preprocessor}{headers \textbullet\ macros \textbullet\ \#ifdef}
+\stepbox{brk}{(2.5,4.35)}{3.7cm}{Function Breakdown}{units $>\theta_f$ $\rightarrow$ \texttt{void} helpers}
+\draw[flow] (pre.south) -- (brk.north);
+% mini illustration: broken-down translation unit
+\node[unit, minimum width=1.1cm] (uf) at (2.5,2.85) {f};
+\node[unit, minimum width=0.75cm] (h1) at (1.75,1.85) {h\textsubscript{1}};
+\node[unit, minimum width=0.75cm] (h2) at (2.5,1.85)  {h\textsubscript{2}};
+\node[unit, minimum width=0.75cm] (h3) at (3.25,1.85) {h\textsubscript{3}};
+\draw[thinflow] (uf.south) -- (h2.north);
+\draw[thinflow] (uf.south west) -- (h1.north);
+\draw[thinflow] (uf.south east) -- (h3.north);
+\draw[flow] (brk.south) -- (uf.north);
+\node[note] at (2.5,1.25) {translation units};
+
+% =====================================================================
+% STAGE 2 -- Dependence analysis
+% =====================================================================
+\stepbox[accPink]{dg}{(8.75,5.85)}{4.4cm}{Dependence Graph}{fns \textbullet\ structs \textbullet\ globals \textbullet\ types}
+\stepbox{ord}{(8.75,4.3)}{4.4cm}{Translation Order}{SCCs $\rightarrow$ super units \textbullet\ reverse topo.}
+\node[plus] at (8.75,3.62) {$+$};
+\stepbox{skel}{(8.75,2.95)}{4.4cm}{Rust Skeleton}{\texttt{src/*.rs} \textbullet\ \texttt{globals.rs} \textbullet\ \texttt{todo!()}}
+\node[plus] at (8.75,2.27) {$+$};
+\stepbox{api}{(8.75,1.6)}{4.4cm}{API Context}{man pages \textbullet\ wrapper crates \textbullet\ FFI}
+\begin{scope}[on background layer]
+  \draw[group] (6.35,1.05) rectangle (11.15,4.92);
+\end{scope}
+\draw[flow] (dg.south) -- (8.75,4.92);
+
+% =====================================================================
+% STAGE 3 -- Two-tier translation
+% =====================================================================
+\onebox{cu}{(14.75,6.2)}{3.5cm}{C Unit + Context}
+\node[plus] at (14.75,5.75) {$+$};
+\onebox[accBlue]{icl}{(14.75,5.3)}{3.5cm}{ICL Example}
+\begin{scope}[on background layer]
+  \draw[group] (12.85,4.9) rectangle (16.65,6.62);
+\end{scope}
+
+\stepbox{gen}{(14.75,3.95)}{3.5cm}{\faRobot\ General LLM}{DeepSeek-V3 \textbullet\ $\le A_{base}$ tries}
+\stepbox[accBlue]{rsn}{(14.75,2.3)}{3.5cm}{\faBrain\ Reasoning LLM}{DeepSeek-R1 \textbullet\ $\le A_{reason}$ tries}
+\draw[flow] (14.75,4.9) -- (gen.north);
+\draw[flow] (gen.south) -- node[right, note, xshift=1pt] {persistent errors} (rsn.north);
+\node[note, align=center] at (14.75,1.42) {repeat until compilable or $A_{max}$};
+
+\node[sbox, fill=white, text width=1.35cm, minimum height=0.82cm] (rc) at (18.1,3.15)
+   {{\rmfamily\bfseries\normalsize \faCog\ rustc}\\[-1.5pt]{\sffamily\scriptsize\color{subInk}compile}};
+\draw[thinflow] (gen.east) -| ($(rc.north)+(-0.3,0)$);
+\draw[thinflow] (rsn.east) -| ($(rc.south)+(-0.3,0)$);
+\draw[thinflow, draw=failRed!85] ($(rc.north)+(0.3,0)$) |- node[pos=0.75, above, note, text=failRed!85] {errors} (16.65,5.75);
+\node[note, text=passGreen, anchor=north] at (18.25,2.2) {\faCheck\ compiles};
+
+% =====================================================================
+% STAGE 4 -- Validation & debugging
+% =====================================================================
+\stepbox{ref}{(22.65,6.0)}{3.3cm}{Rust Refactoring}{fix residual safety issues}
+\stepbox[accYellow]{run}{(22.65,4.6)}{3.3cm}{Run Tests}{assertion-count check}
+\stepbox{iso}{(22.65,3.2)}{3.3cm}{Isolate \& Localize}{one assertion \textbullet\ stack trace}
+\stepbox[accYellow]{fix}{(22.65,1.8)}{3.3cm}{Re-translate Culprit}{\faBrain\ reasoning LLM}
+\draw[flow] (ref.south) -- (run.north);
+\draw[flow, draw=failRed!85] (run.south) -- node[right, note, text=failRed!85] {fail} (iso.north);
+\draw[flow] (iso.south) -- (fix.north);
+\draw[thinflow] (fix.west) -- ++(-0.4,0) |- node[pos=0.25, sloped, below, note] {re-run} (run.west);
+\node[text=ink, font=\Large] (hum) at (25.15,1.8) {\faUserCog};
+\node[note, anchor=north] at (25.15,1.45) {expert};
+\draw[thinflow, dashed] (hum.west) -- (fix.east);
+\node[note, text=passGreen, anchor=south] at (26.4,3.85) {\faCheck\ pass};
+
+% =====================================================================
+% OUTPUT -- Rust project
+% =====================================================================
+\begin{scope}[shift={(27.9,3.5)}]
+  \foreach \a in {0,22.5,...,359} {
+    \fill[rustOrange, rotate=\a] (-0.11,0.6) rectangle (0.11,0.8);
+  }
+  \fill[rustOrange] (0,0) circle (0.66);
+  \fill[white] (0,0) circle (0.5);
+  \node[font=\sffamily\bfseries\huge, text=rustOrange] at (0,0) {R};
+  \node[alabel, align=center] at (0,-1.45) {Idiomatic\\Rust Project};
+\end{scope}
+
+% =====================================================================
+% TOP ARTIFACTS
+% =====================================================================
+% --- C repository (above stage 1)
+\node[fill=codeBg, inner sep=5pt, anchor=north, align=left,
+      font=\ttfamily\footnotesize, text=ink] (code) at (2.5,10.85) {%
+\lno{1}\kw{\#include}~\textcolor{strc}{"buf.h"}\\
+\lno{2}\kw{\#define}~MAX~64\\
+\lno{3}\kw{int}~sum(\kw{const}~\kw{int}~*a,~\kw{int}~n)~\{\\
+\lno{4}~~\kw{int}~s~=~0;\\
+\lno{5}~~\kw{while}~(n-{}-)~s~+=~*a++;\\
+\lno{6}~~\kw{return}~s;\\
+\lno{7}\}};
+\node[alabel] (clab) at (2.5,7.55) {C Repository};
+\node[regular polygon, regular polygon sides=6, fill=cBlue, minimum size=0.75cm, inner sep=0pt,
+      font=\sffamily\bfseries\normalsize, text=white] at ($(clab.west)+(-0.4,0)$) {C};
+\draw[flow] (clab.south) -- (pre.north);
+
+% --- Dependence graph drawing (above stage 2)
+\begin{scope}[shift={(8.75,9.45)},
+   n/.style={draw=slate, line width=0.7pt, rounded corners=4pt, minimum width=0.62cm, minimum height=0.3cm, inner sep=0pt},
+   e/.style={-{Stealth[length=3.5pt,width=3pt]}, line width=0.7pt, draw=ink},
+   lg/.style={font=\sffamily\scriptsize, text=subInk, anchor=west}]
+  \node[n, fill=nFn] (m)  at (0,1.05)     {};
+  \node[n, fill=nFn] (f1) at (-1.15,0.35) {};
+  \node[n, fill=nFn] (f2) at (0,0.35)     {};
+  \node[n, fill=nFn] (f3) at (1.15,0.35)  {};
+  \node[n, fill=nSt] (s1) at (-1.6,-0.35) {};
+  \node[n, fill=nFn] (f4) at (-0.55,-0.35){};
+  \node[n, fill=nFn] (f5) at (0.55,-0.35) {};
+  \node[n, fill=nGl] (g1) at (1.6,-0.35)  {};
+  \node[n, fill=nTy] (t1) at (-1.15,-1.05){};
+  \node[n, fill=nSt] (s2) at (0.0,-1.05)  {};
+  \node[n, fill=nGl] (g2) at (1.15,-1.05) {};
+  \draw[e] (m) -- (f1); \draw[e] (m) -- (f2); \draw[e] (m) -- (f3);
+  \draw[e] (f1) -- (s1); \draw[e] (f2) -- (f4); \draw[e] (f2) -- (f5);
+  \draw[e] (f3) -- (g1);
+  \draw[e] ([yshift=1.5pt]f4.east) -- ([yshift=1.5pt]f5.west);
+  \draw[e] ([yshift=-1.5pt]f5.west) -- ([yshift=-1.5pt]f4.east);
+  \draw[e] (s1) -- (t1); \draw[e] (f4) -- (s2); \draw[e] (f5) -- (g2);
+  \draw[densely dashed, draw=failRed!80, line width=0.7pt, rounded corners=6pt]
+       (-1.0,-0.6) rectangle (1.0,-0.1);
+  \node[font=\sffamily\scriptsize\itshape, text=failRed!85, anchor=west] at (1.02,-0.7) {SCC};
+  % legend
+  \node[n, fill=nFn, minimum width=0.32cm, minimum height=0.2cm] at (-1.95,1.35) {};
+  \node[lg] at (-1.75,1.35) {fn};
+  \node[n, fill=nSt, minimum width=0.32cm, minimum height=0.2cm] at (-1.95,1.05) {};
+  \node[lg] at (-1.75,1.05) {struct};
+  \node[n, fill=nGl, minimum width=0.32cm, minimum height=0.2cm] at (1.35,1.35) {};
+  \node[lg] at (1.55,1.35) {global};
+  \node[n, fill=nTy, minimum width=0.32cm, minimum height=0.2cm] at (1.35,1.05) {};
+  \node[lg] at (1.55,1.05) {type};
+\end{scope}
+\node[alabel] (dglab) at (8.75,7.75) {Dependence Graph};
+\draw[flow] (dglab.south) -- (dg.north);
+
+% --- Adaptive ICL pool (above stage 3)
+\begin{scope}[shift={(15.45,9.45)}]
+  \foreach \i/\code in {2/E0308, 1/E0502, 0/E0499} {
+    \begin{scope}[shift={(0.28*\i,0.24*\i)}]
+      \draw[fill=white, draw=slate, line width=0.7pt, rounded corners=2pt] (-1.25,-0.85) rectangle (1.25,0.75);
+      \fill[accBlue] ([xshift=0.7pt,yshift=-0.7pt]-1.25,0.75) rectangle ([xshift=-0.7pt]1.25,0.42);
+      \node[font=\ttfamily\bfseries\footnotesize, text=ink, anchor=west] at (-1.18,0.585) {\code};
+    \end{scope}
+  }
+  \node[font=\ttfamily\scriptsize, text=failRed!85, anchor=west] at (-1.15,0.15) {// buggy};
+  \fill[ink!25] (-1.1,-0.08) rectangle (0.75,-0.16);
+  \node[font=\ttfamily\scriptsize, text=passGreen, anchor=west] at (-1.15,-0.40) {// fixed};
+  \fill[ink!25] (-1.1,-0.63) rectangle (0.95,-0.71);
+  \node[text=slate, font=\Large] at (-1.85,-0.15) {\faSearch};
+\end{scope}
+\node[alabel] (icllab) at (15.75,7.75) {Adaptive ICL Pool};
+\node[note] at (15.75,7.35) {retrieve by error code \& similarity};
+\draw[flow] (14.75,7.15) -- (cu.north);
+% reasoning model grows the pool with simpler, similar examples
+\draw[thinflow, dashed, draw=slate!70] ([yshift=-0.2cm]rsn.west) -| (12.68,9.3) -- node[above, note, pos=0.4] {generate} (13.25,9.3);
+
+% --- Test suite (above stage 4)
+\begin{scope}[shift={(23.1,9.5)}]
+  \draw[fill=white, draw=slate, line width=0.7pt, rounded corners=2pt] (-1.75,-0.95) rectangle (1.75,0.95);
+  \fill[accYellow] ([xshift=0.7pt,yshift=-0.7pt]-1.75,0.95) rectangle ([xshift=-0.7pt]1.75,0.6);
+  \node[font=\sffamily\bfseries\footnotesize, text=ink, anchor=west] at (-1.68,0.775) {\faVial\ tests (C $\rightarrow$ Rust)};
+  \node[font=\ttfamily\scriptsize, text=ink, anchor=west] at (-1.65,0.25)  {\kw{assert}(sum(a,3)~==~6);};
+  \node[font=\ttfamily\scriptsize, text=ink, anchor=west] at (-1.65,-0.15) {\kw{assert}(sum(a,0)~==~0);};
+  \node[font=\ttfamily\scriptsize, text=ink, anchor=west] at (-1.65,-0.55) {\kw{assert}(sum(b,2)~==~9);};
+\end{scope}
+\node[alabel] (tlab) at (23.1,7.75) {Test Suite};
+\draw[flow] (24.85,9.3) -- (25.45,9.3) -- (25.45,4.6) -- (run.east);
+
+
+
+\end{tikzpicture}
+\end{document}

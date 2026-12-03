@@ -1,19 +1,9 @@
 \section{Approach}
 \label{sec:approach}
 
-\begin{comment}
-\begin{figure*}[t]
-    \center
-    \includegraphics[width=0.71\textwidth]{Figures/framework.pdf}
-    %\vspace{-8pt}
-    \caption{\approach framework consisting of five main components}
-    \label{fig:framework}
-\end{figure*}
-\end{comment}
-
 %\approach follows a five-stage approach: \emph{Preprocessing} standardizes the code structure (\S \ref{subsec:preprocess}), \emph{Refactoring} resolves ambiguous, unsafe, and challenging constructs in C code (\S \ref{subsec:refactoring}), \emph{Analysis} realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), an LLM \emph{translates} code through an iterative feedback loop and \emph{Validation} evaluates and debugs functional equivalence (\S \ref{subsec:translation}).
 
-\approach standardizes the code structure (\S \ref{subsec:preprocess}), breaks down large translation units (\S \ref{subsec:breakdown}), realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), and translates code through an iterative feedback loop. Post-translation, it refactors the Rust code to improve quality and debugs assertion failures (\S \ref{subsec:translation}).
+Figure~\ref{fig:overview} shows an overview of \approach. \approach standardizes the code structure (\S \ref{subsec:preprocess}), breaks down large translation units (\S \ref{subsec:breakdown}), realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), and translates code through an iterative feedback loop. Post-translation, it refactors the Rust code to improve quality and debugs assertion failures (\S \ref{subsec:translation}).
 
 
 \vspace{-5pt}

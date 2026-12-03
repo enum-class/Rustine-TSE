@@ -2,6 +2,13 @@
 
 \IEEEPARstart{C}{'s} permissive memory model and lack of built-in safety mechanisms make it prone to memory safety vulnerabilities~\cite{Nagarakatte2009SoftBound,Michael2022MSWasm,Hathhorn2015UndefinedC,Necula2005CCured,Wallach2024MemorySafetyManifesto,Serebryany2023GWPASan,Bernhard2022xTag}. Rust offers strong memory safety guarantees. Manually migrating large-scale C projects to idiomatic Rust is costly, time-consuming, and error-prone~\cite{Emre2021TranslatingSaferRust,Emre2023AliasingLimits,Li2025UserStudyC2Rust,Wu2025GenC2Rust,zhang2023ownership}. Automated repository-level translation while preserving correctness has thus become a research challenge. While existing approaches mark important progress~\cite{nitin2025c2saferrust,zhang2023ownership,shetty2024syzygy,cai2025rustmap,yang2024vert,Emre2021TranslatingSaferRust}, several challenges remain open:
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{Figures/pipeline-overview.pdf}
+    \caption{Overview of \approach}
+    \label{fig:overview}
+\end{figure*}
+
 \textbf{Cost-Idiomaticity Tradeoff.} Transpilers~\cite{ctorust,Emre2021TranslatingSaferRust} perform at no cost, but generate non-idiomatic code that heavily relies on unsafe blocks~\cite{pan2024lost}. Large language model (LLM)-based techniques (neurosymbolic or agentic) translate C projects from scratch and are therefore more likely to generate idiomatic code. Existing techniques rely on commercial frontier models to perform, which are prohibitively expensive at the scale of real-world repositories. For example, \syzygy~\cite{shetty2024syzygy} translated the \emph{zopfli} project (\num{2937} lines), costing $\$2500$. 
 
 \textbf{Idiomaticity Evaluation.} Existing evaluation metrics focus only on a subset of safety aspects, e.g., the number of raw pointers or unsafe constructs, failing to assess the presence or absence of essential idiomaticity features in Rust translations, e.g., readability and presence of pointer arithmetic/comparison. Pointer arithmetic and comparison are common in C projects but prohibited in Rust. As we will show, translating pointer operations is challenging for LLMs, and LLMs may introduce pointer arithmetic/comparison in Rust that did not exist in the original C code. This makes evaluation of pointer arithmetic/comparison crucial.
