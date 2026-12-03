@@ -8,23 +8,27 @@
 
 \title{Scalable Repository-Level C to Rust Translation}
 
-% Anonymized for review. For the camera-ready version, replace with e.g.:
-% \author{First~Author,~\IEEEmembership{Member,~IEEE,}
-%         Second~Author,
-%         and~Third~Author,~\IEEEmembership{Senior~Member,~IEEE}% <-this % stops a space
-% \IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The authors are with the
-% Department of Computer Science, University Name, City, State, ZIP, Country.\protect\\
-% E-mail: \{first, second, third\}@university.edu}% <-this % stops an unwanted space
-% \thanks{Manuscript received Month DD, YYYY; revised Month DD, YYYY.}}
-\author{}
+\author{Saman~Dehghan,
+        Tianran~Sun,
+        Tianxiang~Wu,
+        Zihan~Li,
+        and~Reyhaneh~Jabbarvand% <-this % stops a space
+\IEEEcompsocitemizethanks{%
+\IEEEcompsocthanksitem S. Dehghan, T. Wu, Z. Li, and R. Jabbarvand are with the
+University of Illinois Urbana-Champaign, Urbana, IL, USA.\protect\\
+E-mail: \{samand2, tw50, zihanl19, reyhaneh\}@illinois.edu
+\IEEEcompsocthanksitem T. Sun is with Shanghai Jiao Tong University, Shanghai, China.\protect\\
+E-mail: seriousss@sjtu.edu.cn}% <-this % stops an unwanted space
+% \thanks{Manuscript received Month DD, YYYY; revised Month DD, YYYY.}
+}
 
 % Running headers: journal name on even pages, short author list and title on odd pages.
 \markboth{IEEE Transactions on Software Engineering,~Vol.~XX, No.~X, Month~2026}%
-{Anonymous \MakeLowercase{\textit{et al.}}: Scalable Repository-Level C to Rust Translation}
+{Dehghan \MakeLowercase{\textit{et al.}}: Scalable Repository-Level C to Rust Translation}
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-This paper proposes \approach for effective and efficient repository-level C to idiomatic Rust translation. \approach benefits from a novel algorithm to resolve \emph{pointer arithmetic} prior to translation, and tackles challenging corner cases through \emph{adaptive in-context example generation and retrieval}. \approach employs a \emph{two-tier prompting strategy} to affordably scale translations to real-world repositories. Evaluating on a diverse set of $22$ C programs, \approach can automatically generate fully compilable, buildable, and runnable Rust code with no non-assertion crashes. The translations pass $89.5\%$ of \num{1301516} assertions, given tests with an average function/line coverage of $81.5\%$/$80.1\%$. The average translation cost by \approach is $\$0.83$ (min=$\$0.26$, max=$\$5.91$). Compared to nine other techniques, \approach translations are safer (fewer raw pointers, pointer arithmetic, and unsafe constructs), more idiomatic (fewer Rust linter violations), and more readable. None of the prior translation-from-scratch techniques (neurosymbolic or agentic) can automatically achieve 100\% compilation, even on the smallest projects, using the same LLMs as \approach. Using stronger models, \approach still outperforms alternative approaches with considerably lower cost.
+This paper proposes \approach for effective and efficient repository-level C to idiomatic Rust translation. \approach tackles challenging corner cases through \emph{adaptive in-context example generation and retrieval}. \approach employs a \emph{two-tier prompting strategy} to affordably scale translations to real-world repositories. Evaluating on a diverse set of $22$ C programs, \approach can automatically generate fully compilable, buildable, and runnable Rust code with no non-assertion crashes. The translations pass $89.5\%$ of \num{1301516} assertions, given tests with an average function/line coverage of $81.5\%$/$80.1\%$. The average translation cost by \approach is $\$0.83$ (min=$\$0.26$, max=$\$5.91$). Compared to nine other techniques, \approach translations are safer (fewer raw pointers, pointer arithmetic, and unsafe constructs), more idiomatic (fewer Rust linter violations), and more readable. None of the prior translation-from-scratch techniques (neurosymbolic or agentic) can automatically achieve 100\% compilation, even on the smallest projects, using the same LLMs as \approach. \TODO{verify this claim still holds for \ptrtrans and \evoc.} \TODO{update all numbers and claims in the abstract after re-running the evaluation without C refactoring.}
 \end{abstract}
 
 \begin{IEEEkeywords}

@@ -2,7 +2,7 @@
 \subsection{RQ1. Effectiveness in Translation}
 \label{subsec:rq-effectiveness}
 
-Table~\ref{table:effectiveness-safety} presents the translations of \approach with default LLMs and baselines (if LLM-based, with \emph{their default LLMs}). \textbf{\approach translates all the programs, achieving $100\%$ compilable application and test code}. \ctorust, \crown, and \laertes generate non-compilable application code for \emph{libzahl}.
+Table~\ref{table:effectiveness-safety} presents the translations of \approach with default LLMs and baselines (if LLM-based, with \llmr). \textbf{\approach translates all the programs, achieving $100\%$ compilable application and test code}. \ctorust, \crown, and \laertes generate non-compilable application code for \emph{libzahl}.
 %(ID=$17$). 
 \crown results in non-compilable application and test code for \emph{zopfli}. 
 %(ID=$18$). 
@@ -16,7 +16,7 @@ are non-compilable. \ctorust, \saferrust, \crown, and \laertes all generated non
 %(ID=$18$). 
 %The 100\% compilation success of \approach is achieved through full automation, unlike \syzygy, which requires manual translation of structs, and \rustmap, which relies on nearly fully manual translation.
 
-\textbf{The number of raw pointer declarations/dereferences is reduced by \approach from $5294$/$2559$ in C to $616$/$961$ in Rust} (Table~\ref{table:subjects}; cf. Table~\ref{table:effectiveness-safety}). Transpiler-based techniques produce drastically more raw pointer declarations/dereferences on overlapping projects. \approach translations contain $4$/$48$ \textbf{fewer raw pointer declarations/dereferences} than \rustmap in \emph{bzip2}, and the same number compared to \syzygy, despite using the weaker \llmv model. 
+\textbf{The number of raw pointer declarations/dereferences is reduced by \approach from $5294$/$2559$ in C to $616$/$961$ in Rust} (Table~\ref{table:subjects}; cf. Table~\ref{table:effectiveness-safety}). Transpiler-based techniques produce drastically more raw pointer declarations/dereferences on overlapping projects. \approach translations contain $\tbd$/$\tbd$ \textbf{fewer raw pointer declarations/dereferences} than \ptrtrans in \emph{\tbd[subject]}, and $\tbd$/$\tbd$ fewer than \evoc in \emph{\tbd[subject]}, despite using the weaker \llmv model. \TODO{fill in the \ptrtrans/\evoc raw pointer comparison; rephrase if \approach is not better.}
 
 \begin{figure*}[t]
     %\vspace{-0.6cm}
@@ -24,9 +24,9 @@ are non-compilable. \ctorust, \saferrust, \crown, and \laertes all generated non
     \scriptsize 
     \includegraphics[width=0.95\linewidth]{Figures/merge-6-8.pdf}
     \vspace{-8pt}
-    \caption{Comparison of (a) translation readability 
-    %(Cognitive Complexity and Halstead: lower better; SEI: higher better) 
-    and (b) $TSI \times Clippy_{flags}$ per KLoC }
+    \caption{Comparison of (a) translation readability
+    %(Cognitive Complexity and Halstead: lower better; SEI: higher better)
+    and (b) $TSI \times Clippy_{flags}$ per KLoC \TODO{regenerate this figure: remove RustMap and Syzygy, add \ptrtrans and \evoc.} \rerunTODO{} \TODO{update baselines with the \llmr re-run.}}
     \vspace{-10pt}
     \label{fig:codeqq}
 \end{figure*}
@@ -36,8 +36,8 @@ are non-compilable. \ctorust, \saferrust, \crown, and \laertes all generated non
     %\vspace{-10pt}
     \includegraphics[width=\linewidth]{Figures/comparison.pdf}
     \vspace{-20pt}
-    \caption{Pairwise comparison of \approach with others concerning raised \texttt{\small{Clippy}} flags on mutual projects}
-    \vspace{-17pt}
+    \caption{Pairwise comparison of \approach with others concerning raised \texttt{\small{Clippy}} flags on mutual projects \TODO{regenerate this figure: remove RustMap and Syzygy, add \ptrtrans and \evoc.} \rerunTODO{} \TODO{update baselines with the \llmr re-run.}}
+    \vspace{-4pt}
     \label{fig:clippy}
 \end{figure*}
 
@@ -46,8 +46,8 @@ are non-compilable. \ctorust, \saferrust, \crown, and \laertes all generated non
 % reducing them from $452$ to $14$ during pointer refactoring. During translation \approach resolves \emph{four} additional instances of pointer arithmetic in project \emph{genann},
 % %(ID=$9$), 
 % but surprisingly, adds $279$ new cases of pointer arithmetic in translations of $22$ projects (column \emph{Pointer Arithmetic} in Table~\ref{table:effectiveness-safety}).
-\textbf{\approach effectively resolved pointer operations} through pre-translation refactoring, reducing them from $440$ to $14$ in the refactored C across all 22 projects. The translated Rust contains 279 pointer-arithmetic instances in total (column \emph{Pointer Arithmetic}, Table~\ref{table:effectiveness-safety}). During translation, \approach resolves 4 of the residual C cases (in \emph{genann}) but introduces new arithmetic elsewhere.
-Our investigation shows the following two reasons for this: (1) interacting with C libraries with no equivalence in Rust, e.g., operating system libraries, and (2) manipulating strings. Figure~\ref{code:safety} shows two examples. For \emph{bzip2}, the C program casts the opaque pointer \texttt{\small{BZFILE}} into structure type \texttt{\small{bzFile}}, and directly accesses its inner handle field, which is forbidden in Rust. %Rust forbids such casting and field access on opaque types. 
+The original C code contains $440$ pointer-arithmetic instances across all 22 projects (Table~\ref{table:subjects}), and the translated Rust contains $\tbd$ (column \emph{Pointer Arithmetic}, Table~\ref{table:effectiveness-safety}). \TODO{report how many C instances \approach resolves during translation and how many new ones it introduces, now that there is no pre-translation refactoring.}
+Our investigation shows the following two reasons for pointer arithmetic introduced during translation: (1) interacting with C libraries with no equivalence in Rust, e.g., operating system libraries, and (2) manipulating strings. Figure~\ref{code:safety} shows two examples. For \emph{bzip2}, the C program casts the opaque pointer \texttt{\small{BZFILE}} into structure type \texttt{\small{bzFile}}, and directly accesses its inner handle field, which is forbidden in Rust. %Rust forbids such casting and field access on opaque types. 
 The translation maintains a separate array \texttt{\small{bz_fp}} of file pointers and computes the correct \texttt{\small{FILE}} via an offset derived from the opaque pointer’s address. For \emph{libtree}, the C program checks whether the variable \texttt{\small{soname}} is a valid offset not equal to \texttt{\small{MAX_OFFSET_T}}, and whether the string at position \texttt{\small{soname_buf_offset}} in \texttt{\small{s->string_table.arr}} appears in the exclude list, storing the result in \texttt{\small{in_exclude_list}}.
 Rust does not allow indexing raw bytes with arbitrary offsets, and \texttt{\small{\&[u8]}} or \texttt{\small{\&str}} slicing requires 
 valid 
@@ -68,13 +68,8 @@ computes the pointer to the start of the target string with \texttt{\small{.add(
 \textbf{Transpiler-based techniques move the existing pointer arithmetic to translation, and also drastically inflate their usage} as they convert array subscript accesses (\texttt{\small{[]}}) to explicit pointer arithmetic, even in cases where the original C code was clean.
 %used clean, readable subscript notation. 
 %Compared to LLM-based approaches, 
-\rustmap translations of \emph{bzip2} include $24$ pointer arithmetic, compared to $6$ in \approach; \syzygy translations of \emph{zopfli} include $8$, compared to $0$ in \approach.
-\approach generates \textbf{considerably fewer unsafe constructs compared to transpiler-based approaches}. The number of unsafe $\langle$lines, type casts, calls$\rangle$ in \approach ($\langle 113, 44, 129 \rangle$) is \textbf{significantly lower} than \rustmap ($\langle 974, 70, 372 \rangle$). %\rustmap relies heavily on manual human effort throughout the translation process, 
-%making it labor-intensive and difficult to scale, 
-%while \approach is automated. 
-Neither \syzygy nor \approach translations contain any unsafe constructs in \emph{zopfli}. \syzygy 
-%relies on OpenAI o1, a strong LLM, to achieve zero unsafe constructs; it 
-incurs a \$2,500 cost and requires human intervention prior to translation. In contrast, \approach achieves the same safety profile using OpenAI o1 at a fraction of the cost, totaling only \$17.30 without requiring manual preparation.
+\ptrtrans translations of \emph{\tbd[subject]} include $\tbd$ pointer arithmetic, compared to $\tbd$ in \approach; \evoc translations of \emph{\tbd[subject]} include $\tbd$, compared to $\tbd$ in \approach. \TODO{fill in pointer arithmetic counts for \ptrtrans and \evoc.}
+\approach generates \textbf{considerably fewer unsafe constructs compared to transpiler-based approaches}. The number of unsafe $\langle$lines, type casts, calls$\rangle$ in \approach on \emph{\tbd[subject]} ($\langle \tbd, \tbd, \tbd \rangle$) is \tbd[lower/comparable] compared to \ptrtrans ($\langle \tbd, \tbd, \tbd \rangle$) and \evoc ($\langle \tbd, \tbd, \tbd \rangle$). \TODO{fill in unsafe-construct comparison with \ptrtrans and \evoc, including their cost and any manual effort they require.}
 % However, the translations we compare with are achieved with OpenAI o1, stronger than \llmv, with the cost of  \$2,000 and a need for human intervention prior to translation. \approach with OpenAI o1 only costs $\$11.30$. 
 
 \begin{figure*}[t]
@@ -83,7 +78,7 @@ incurs a \$2,500 cost and requires human intervention prior to translation. In c
     %\vspace{-20pt}
     \includegraphics[width=0.85\linewidth]{Figures/abbol.pdf}
     \vspace{-0.2cm}
-    \caption{Ablation study removing the post-refactoring only, and both pointer arithmetic refactoring and the post-refactoring. Dimensions are: A=Ptr arithmetic, B=Ptr declaration, C=Ptr dereferences, D=Unsafe lines, E=Unsafe type cast, F=Unsafe calls}
+    \caption{Ablation study removing the post-translation refactoring. Dimensions are: A=Ptr arithmetic, B=Ptr declaration, C=Ptr dereferences, D=Unsafe lines, E=Unsafe type cast, F=Unsafe calls \TODO{regenerate this figure: drop the ``no ptr \& post refactor'' series and re-run the ablation against the pipeline without C refactoring.}}
     \vspace{-16pt}
     \label{fig:ablation}
 \end{figure*}
@@ -101,19 +96,7 @@ Transpiler-based approaches raised almost \emph{zero} \texttt{\small{perf}} warn
     \label{fig:perf-example}
 \end{figure}
 
-\subsubsection{Controlled Comparison with Neurosymbolic Approaches}
-\label{subsub:controlled-experiment}
 
-We run \approach with OpenAI o1 on \emph{zopfli} (\syzygy's config), and GPT-4o on \emph{bzip2} (\rustmap's config). All techniques pass all tests. \approach produces zero raw pointers on \emph{zopfli}, identical to \syzygy, and $21$/$29$ raw pointer declarations/dereferences, lower than \rustmap's $24$/$69$. \approach on \emph{bzip2} yields $\langle 108, 41, 121\rangle$ unsafe $\langle$lines, type casts, calls$\rangle$, substantially lower than \rustmap's $\langle 974, 70, 372 \rangle$. On \emph{zopfli}, \approach translation has $0$ pointer operations versus \syzygy's $8$. On \emph{bzip2}, \approach yields $6$ pointer operations versus \rustmap's $24$. \approach achieves these results \textbf{fully automated}, whereas \syzygy and \rustmap \textbf{require manual effort}. Translation of \emph{zopfli} with \syzygy takes 15 hours and costs \$2,500, compared to 18 minutes and $\$17.30$ with \approach. 
-
-\subsubsection{Controlled Comparison with Agentic Approaches}
-\label{subsub:controlled-experiment1}
-
-We run \orbit with GPT5.2-Codex and \recode with Claude Sonnet 4.5 (each baseline's setting) on \emph{libcsv}, \emph{avl-tree}, \emph{libopenaptx}, \emph{libtree}, and \emph{libzahl}\footnote{To limit costs and control variables, we evaluated Agentic on a subset of subjects within the $1000$–$3000$ LOC range.}. All techniques
-%, \approach with both LLMs, \orbit, and \recode 
-pass all the tests. \textbf{With GPT5.2-Codex} \approach numbers mostly matches \orbit. In \emph{libzahl}, \approach generates $6$/$2$ raw pointer declaration/dereferences versus $5$/$3$ in \orbit. In \emph{avl-tree}, and \emph{libzahl}, \approach yields unsafe $\langle$lines, type casts, calls$\rangle$ of $\langle 4, 0, 0 \rangle$ and $\langle 20, 1, 7 \rangle$ compared to \orbit results of $\langle 2, 0, 0 \rangle$ and $\langle 19, 1, 9 \rangle$. On average, \approach takes $0.85$ hours and costs \$$12.4$, compared to $9.7$ hours and \$$38.8$ for \orbit.
-% \reyhan{similar short paragraph comparing against \recode. Ensure RQ2 does not go over page 8}
-\textbf{With Claude Sonnet 4.5} on \emph{libzahl}, \emph{libtree}, and \emph{avl-tree}, \recode emits no raw-pointer or unsafe constructs, whereas \approach introduces a few. In \emph{libzahl}, $9$/$6$/$3$ pointer-arithmetic/declarations/dereferences with unsafe $\langle$lines, casts, calls$\rangle$ of $\langle 18, 1, 6 \rangle$, and on \emph{libtree} and \emph{avl-tree}, $1$/$1$ declarations/dereferences with $2$ and $3$ unsafe lines, respectively. The pattern reverses in \emph{libopenaptx} and \emph{libcsv}. \approach produces fully safe Rust ($0$ across all metrics), while \recode has $42$ pointer-arithmetic operations on \emph{libopenaptx} and $9$/$347$/$4$/$12$ pointer-arithmetic/unsafe-line/cast/call constructs on \emph{libcsv}. On average, \approach takes $0.95$ hours and costs \$$15.3$, compared to $1.7$ hours and \$$24.4$ for \recode. These results show that, \textbf{using the same strong LLM, \approach is comparable to agentic approaches in performance and safety, while notably faster and less expensive.} 
 
 
 

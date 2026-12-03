@@ -1,5 +1,5 @@
 \vspace{-5pt}
-\subsection{RQ3. Effectiveness of the Refactoring and Adaptive ICL}
+\subsection{RQ3. Effectiveness of the Post-Translation Refactoring and Adaptive ICL}
 \label{subsec:rq-ablation}
 
 \begin{figure}[t]
@@ -7,20 +7,15 @@
   %\vspace{-20pt}
   \includegraphics[width=0.55\linewidth]{Figures/icl-distribution.pdf}
   \vspace{-5pt}
-  \caption{Distribution of error types requiring ICL examples}
+  \caption{Distribution of error types requiring ICL examples \rerunTODO}
   \vspace{-5pt}
   %le\vspace{-15pt}
   \label{fig:icl-distribution}
 \end{figure}
 %To investigate the effectiveness of pointer operation resolution, we 
-To isolate the contribution of each refactoring stage, we run two ablations,
-%and compare against the full \approach pipeline (Figure~\ref{fig:ablation}) 
-restricted to the 14 subjects with at least one pointer-arithmetic or unsafe construct to refactor: (1) removing only the post-translation refactoring; (2) removing both pre- and post-translation refactoring. The former isolates the impact of post-translation refactoring, and the latter further isolates the impact of pre-translation refactoring on the overall quality.
+To isolate the contribution of the post-translation refactoring, we run an ablation that removes it, restricted to the $\tbd$ subjects with at least one pointer-arithmetic or unsafe construct to refactor.
 
-Removing post-translation refactoring \textbf {increases} pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ by $4.8\%$, $13.3\%$/$23.0\%$, and $\langle 17.2\%, 1.1\%, 28.1\% \rangle$. 
-%Thus, post-refactoring is effective in cleaning up residual safety issues after the initial translation.
-%After removing post-translation refactoring, pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ \textbf{increase} by $4.8\%$, $13.3\%$/$23.0\%$, and $\langle 17.2\%, 1.1\%, 28.1\% \rangle$. Thus, post-refactoring is effective in cleaning up residual safety issues after the initial translation.
-Removing both stages \textbf{explodes safety issues}. On average (over 14 subjects), the number of pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ increases by $70.9\%$, $109.6\%$/$200.0\%$, and $\langle 102.2\%, 102.0\%, 114.3\% \rangle$ relative to full \approach. This confirms that pre-translation pointer-arithmetic refactoring is the dominant driver of safety and idiomaticity: without it, the LLM reproduces or introduces the pointer operations and unsafe constructs that the refactoring is designed to eliminate.
+Removing post-translation refactoring \textbf {increases} pointer operations, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ by $\tbd\%$, $\tbd\%$/$\tbd\%$, and $\langle \tbd\%, \tbd\%, \tbd\% \rangle$ (Figure~\ref{fig:ablation}). \TODO{re-run this ablation against the pipeline without C refactoring and fill in the numbers; the previous ``removing both pre- and post-translation refactoring'' ablation was dropped.}
 
 \approach observed 79 Rust errors\footnote{A large number of errors like advanced generics, advanced async usage, const generics, and procedural macro internals, which do not appear when mechanistically translating from C to Rust.}. Simpler errors, e.g., missing imports,
 %or forgetting \texttt{\small{mut}}, 

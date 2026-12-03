@@ -13,7 +13,7 @@
 
 %\approach follows a five-stage approach: \emph{Preprocessing} standardizes the code structure (\S \ref{subsec:preprocess}), \emph{Refactoring} resolves ambiguous, unsafe, and challenging constructs in C code (\S \ref{subsec:refactoring}), \emph{Analysis} realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), an LLM \emph{translates} code through an iterative feedback loop and \emph{Validation} evaluates and debugs functional equivalence (\S \ref{subsec:translation}).
 
-\approach standardizes the code structure (\S \ref{subsec:preprocess}), resolves ambiguous, unsafe, and challenging constructs in C code (\S \ref{subsec:refactoring}), realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), and translates code through an iterative feedback loop. Post-translation, it refactors the Rust code to improve quality and debugs assertion failures (\S \ref{subsec:translation}).
+\approach standardizes the code structure (\S \ref{subsec:preprocess}), breaks down large translation units (\S \ref{subsec:breakdown}), realizes intra- and inter-procedural dependencies of the C project for context engineering and determining translation order (\S \ref{subsec:analysis-decomposition}), and translates code through an iterative feedback loop. Post-translation, it refactors the Rust code to improve quality and debugs assertion failures (\S \ref{subsec:translation}).
 
 
 \vspace{-5pt}
@@ -24,118 +24,19 @@
 % Without preprocessing, the LLM must expand macros itself---a process that involves complex token concatenation and stringification~\cite{stallman1987c}, recursive expansions~\cite{ernst2002empirical}, and context-dependent definitions that can obscure the underlying code logic and hinder the correct generation of Rust types and function calls.
 
 \vspace{-5pt}
-\subsection{Automated Refactoring of C Project}
-\label{subsec:refactoring}
-
-\begin{figure}[t]
-%\centering
-\vspace{-10pt}
-\begin{minipage}[c]{\linewidth}
-%\centering
-\input{Figures/challenge}
-\end{minipage}
-\caption{Example from \emph{zopfli} (a), refactored with no pointer arithmetic (c), and corresponding translations (b) and (d)}
-\vspace{-4pt}
-\label{fig:challenge1}
-\end{figure}
-
-Following preprocessing, \approach uses novel static analysis algorithms to automatically refactor usage of \emph{unary operators} 
-%(\S \ref{subsub-unary}) 
-and \emph{pointer arithmetic/comparison}, 
-%(\S \ref{subsub:pointer-arithmetic}), 
-maximizes constness,
-%(\S \ref{subsub:maximization}), 
-and breaks down translation units that do not fit into the context window of LLMs.
-%(\S \ref{subsub:breakdown}). 
-These constructs, if translated literally, would result in unidiomatic or unsafe Rust code. Figure \ref{fig:challenge1}-a shows an example containing pointer arithmetic/comparisons (highlighted lines). Without refactoring, \approach results in the unsafe translation of Figure~\ref{fig:challenge1}-b, which contains unsafe lines and several raw pointer arithmetic. Figure~\ref{fig:challenge1}-c shows a refactored version, which the LLM can translate into a more idiomatic Rust (Figure~\ref{fig:challenge1}-d).
-Following a large body of refactoring work, \approach requires a successful post-refactoring test execution. Otherwise, it reverts the refactoring. 
-
-%\vspace{-5pt}
-%\subsubsection{Refactoring Unary Operators}
-%\label{subsub-unary}
-Rust requires explicit modification statements, challenging translation of unary operators. Failing to preserve evaluation order results in semantic mismatches. To assist LLMs, \approach detects all pre- and post-increment/decrement operators. If the operator is a standalone expression, e.g., \texttt{\small{*var++;}}, \approach reduces it to a compound assignment, e.g., \texttt{\small{var+=1}}. Otherwise, it separates the expression into a compound assignment and a statement for the rest, preserving evaluation order. 
-
-%\vspace{-5pt}
-%\subsubsection{Refactoring Pointer Operations}
-%\label{subsub:pointer-arithmetic}
-
-\begin{figure*}
-\centering
-%\vspace{-30pt}
-  \begin{minipage}{\linewidth}
-\input{Figures/refactoring}
- \vspace{-0.4cm}
-\end{minipage}
-\caption{Refactoring \emph{genann} (a) and \emph{urlparser} (b) to resolve unary (middle) and pointer arithmetic (right) operations}
-\vspace{-15pt}
-\label{fig:refactoring}
-\end{figure*}
-
-%\begin{wrapfigure}{R}{0.49\linewidth}
-    %\centering
-    %\scriptsize
-    %\begin{minipage}{\linewidth}
-        %\vspace{-2pt}
-        \begin{algorithm}[t]
-            \scriptsize
-            \input{Algorithms/pointer}
-        \end{algorithm}
-        % \vspace{-6pt}
-    %\end{minipage}
-%\end{wrapfigure}
-Pointer arithmetic/comparisons enable efficient memory manipulation but sacrifice readability and safety~\cite{One1996SmashingTS}. Rust's ownership prohibits such operations~\cite{beingessner2016you}, requiring the LLM to find a safe equivalent. Such operations can be complex in C programs, making their translation highly error-prone. To alleviate this, \emph{following the refactoring of the unary operators}, \approach identifies the usages of pointer arithmetic/comparisons and transforms them into array-style indexing operations, using Algorithm~\ref{alg:pointer-refactor-detailed}. 
-\approach traverses the Abstract Syntax Tree to locate all pointers within the function's scope that are used in arithmetic or comparison operations.
-
-Among these, \approach transforms a pointer operation only when \texttt{\small{SINGLEBASEINBOUNDS}} holds (line 4). The pointer is derived from a single base (a local array, argument, struct member, or global); every offset it forms stays within that allocation, and the offset is non-negative wherever it is dereferenced. A conservative flow-sensitive analysis decides this, treating any pointer it cannot prove safe as failing the predicate; such pointers are left unchanged for the LLM to translate. This includes not only locally declared pointers and function arguments, but also pointers accessed through complex expressions like multi-level pointers, struct-member pointers (e.g. \texttt{\small{url->begin}} and \texttt{\small{url->end}} in Figure~\ref{fig:refactoring}-b), globally defined pointers, and function pointers. For each such pointer, a corresponding offset variable is declared at the beginning of the pointer declaration scope (lines 7--8). This index variable tracks the pointer's position within the underlying array or memory block. For example, for  \texttt{\small{double const* w}} in Figure~\ref{fig:refactoring}-a, which undergoes arithmetic operations inside the loop, \approach declares an offset variable \texttt{\small{offset_t w\_idx = 0}} at the beginning of the function. 
-
-\approach transforms those pointers depending on the operation type: (1) when pointers are used to access memory contents, it converts them into array indexing operations using the base array and the associated index variable (line 10), e.g., \texttt{\small{double sum = *w * -1.0}} in line 8 of Figure~\ref{fig:refactoring}-a (middle) is transformed to \texttt{\small{double sum = w[w_idx] * -1.0}} in line 10 of Figure~\ref{fig:refactoring}-a (right); (2) when arithmetic operations are performed directly on pointers, it applies index transformation on the pointer and adds \texttt{\small{\&}} to access the literal value of the pointer (line 12), e.g., \texttt{\small{scan != end}} in line 8 of Figure~\ref{fig:challenge1}-a transforms to \texttt{\small{\&scan[scan_idx] != end}} in line 10 of Figure~\ref{fig:challenge1}-c; (3) when an arithmetic-modified pointer is read (not just dereferenced) within the same scope, \approach replaces the read with \texttt{\small{\&base[idx]}} so in-scope reads observe the adjusted value (line 14), e.g., the read of \texttt{\small{url->end}} in Figure~\ref{fig:refactoring}-b becomes \texttt{\small{\&url->end[end_idx]}}; and (4) when pointers are re-initialized within the code, it resets their indices after re-initialization statements in the same scope (line 16), e.g., \texttt{\small{url->begin = p}} in line 14 of Figure~\ref{fig:refactoring}-b (middle) is transformed to \texttt{\small{url->begin = \&p[p_idx]; begin_idx = 0;}} in line 15 of Figure~\ref{fig:refactoring}-b (right).
-% \approach transforms those pointers depending on the operation type: (1) when pointers are used to access memory contents, it converts them into array indexing operations using the base array and the associated index variable (line 10 Algorithm~\ref{alg:pointer-refactor-detailed}), e.g., \texttt{\small{double sum = *w * -1.0}} in line 8 of Figure~\ref{fig:refactoring}-a (middle) is transformed to \texttt{\small{double sum = w[w_idx] * -1.0}} in line 10 of Figure~\ref{fig:refactoring}-a (right); (2) when arithmetic operations are performed directly on pointers, it applies index transformation on pointer and adds \texttt{\small{\&}} to access literal value of pointer (line 12 Algorithm~\ref{alg:pointer-refactor-detailed}), e.g., \texttt{\small{scan != end}} in line 9 of Figure~\ref{fig:challenge1}-a transforms to \texttt{\small{\&scan[scan_idx] != end}} in line 10 of Figure~\ref{fig:challenge1}-c; and (3) when an arithmetic-modified pointer is read (not just dereferenced) within the same scope, replace the read with \texttt{\small{\&base[idx]}} and (4) when pointers are re-initialized within the code, it resets their indices after re-initialization statements in the same scope (line 14 Algorithm~\ref{alg:pointer-refactor-detailed}), e.g., \texttt{\small{url->begin = p}} in line 14 of Figure~\ref{fig:refactoring}-b (middle) is transformed to \texttt{\small{url->begin = \&p[p_idx]; begin_idx = 0;}} in line 15 of Figure~\ref{fig:refactoring}-b (right).
-
-To ensure \emph{alias-safety}, \approach updates \emph{all transformed pointers that were passed to the function} as an argument (lines 17-19 of Algorithm~\ref{alg:pointer-refactor-detailed}), regardless of them escaping or not. Therefore, changes in pointers within the function are reflected outside of the function scope. In Figure~\ref{fig:challenge1}-a, two pointers \texttt{\small{scan}} and \texttt{\small{match}} are \emph{aliased} outside of the \texttt{\small{GetMatch}} scope. Both pointers are transformed, and although they are passed by value, \approach updates them to ensure that usage outside of \texttt{\small{GetMatch}} is not broken. 
-This also ensures that, if only one of the aliased pointers is transformed, the semantics are not broken. In the example of Figure~\ref{fig:refactoring}-a, \texttt{\small{i}} and \texttt{\small{o}} point to \texttt{\small{ann->output}} (although to non-overlapping sections). \approach only refactors \texttt{\small{o += 1}}, and since \texttt{\small{i}} is only accessed by index \texttt{\small{sum += *w * i[k]}}, the semantics are preserved.
-Another example of an alias-safe transformation is in line 15 of Figure~\ref{fig:refactoring}-b (right). Due to pointer reassignment (\texttt{\small{url->begin}}), \approach re-initializes it with \texttt{\small{\&p[p_idx]}} and resets the corresponding index \texttt{\small{begin_idx}} to zero. Since \texttt{\small{url->begin}} and \texttt{\small{url->end}} are struct-member pointers accessed through the \texttt{\small{url}} argument, their modifications must be reflected outside the function scope. Therefore, \approach updates both struct-member pointers at the end of the function (lines 17--18 of Figure~\ref{fig:refactoring}-b):  \texttt{\small{url->begin}} is re-assigned to \texttt{\small{\&(url->begin[begin_idx])}} and \texttt{\small{url->end}} to \texttt{\small{\&(url->end[end_idx])}}, propagating any accumulated index offsets back into the struct. This guarantees that callers of \texttt{\small{parse_query_string}} observe the correct updated pointer values, preserving semantics even when pointer arithmetic operates on struct members rather than local variables. In addition to post-refactoring testing ($94.1\%$ refactored code coverage),
-we formally prove\footnote{Proof is provided as Supplementary Material due to page limit.} that the transformation is semantics-preserving for every transformed pointer (a deterministic C-to-C rewrite involving no LLM). 
-% Algorithm~\ref{alg:pointer-refactor-detailed} is \emph{bound-agnostic}, eliminating the need to specify object bounds explicitly, assuming safe pointer arithmetic. If this assumption does not hold, the translated Rust is either non-compilable or will be corrected by the LLM into a safe implementation. 
-
-%\vspace{-5pt}
-%\subsubsection{Constness Maximization.}
-%\label{subsub:maximization}
-
-\approach analyzes the data flow to add \texttt{\small{const}} qualifiers to function parameters never modified within their scope. 
-%For example, \texttt{\small{char *buffer}} and \texttt{\small{int}} become \texttt{\small{const char *buffer}} and \texttt{\small{const int}}. 
-This guides the LLM to translate \texttt{\small{const}} parameters to immutable references 
-%(\texttt{\small{\&T}}) 
-or owned immutable values, and non-const parameters to mutable references 
-%(\texttt{\small{\&mut T}}) 
-or owned mutable values.
-
-%\vspace{-5pt}
-%\subsubsection{Large Function Breakdown}
-%\label{subsub:breakdown}
+\subsection{Large Function Breakdown}
+\label{subsec:breakdown}
 
 Large units may exceed the context window, or the LLM may struggle to maintain attention across the entire scope, leading to suboptimal translation quality~\cite{liu2024lost}. In the case of translation bugs, the LLM is more likely to succeed in repair by focusing on smaller code.
-%rather than larger code. To account for this, 
 \approach employs a flow-sensitive analysis to break down translation units larger than $50\%$ of the LLM context window prior to translation, using Algorithm~\ref{alg:function-breakdown}. For a translation unit larger than a breakdown threshold $\theta_f$, \approach determines the basic blocks within the control flow structures.
-%, i.e., \texttt{\small{if-else}} statements, \texttt{\small{while}}/\texttt{\small{for}} loops, and \texttt{\small{switch/case}}.  %\emph{larger} than threshold $\theta_b$ (to avoid excessive breakdown) 
 The blocks with no early exit points, e.g., \texttt{\small{return}}, \texttt{\small{goto}}, \texttt{\small{continue}} or \texttt{\small{break}} statements are selected for breakdown.
-%(lines 4--6). 
 \approach moves them to new helper functions and replaces each with a functional call.
-%(lines 7--18). 
 The return type of the new helper functions is \texttt{\small{void}} and the input parameters are all variables accessed or modified within the block, passed by reference where necessary.
 
-% \begin{wrapfigure}{r}{0.54\columnwidth}
-%     \centering
-%     \scriptsize
-%     \begin{minipage}{\linewidth}
-%         \vspace{-11pt}
-        \begin{algorithm}[t]
-        \scriptsize
-            \input{Algorithms/breakdown}
-        \end{algorithm}
-%         \vspace{-10pt}
-%     \end{minipage}
-% \end{wrapfigure}
-
+\begin{algorithm}[t]
+\scriptsize
+    \input{Algorithms/breakdown}
+\end{algorithm}
 
 \vspace{-5pt}
 \subsection{Dependence Graph Construction}
@@ -156,7 +57,7 @@ The return type of the new helper functions is \texttt{\small{void}} and the inp
 \approach performs a context-sensitive static analysis to construct a Dependence Graph (DG) for a C project by tracking caller-callee relationships, references to other types within structures, global state flows, and lifetime dependencies.
 It %between variables. \approach 
 uses DG to (1) construct a project skeleton, (2) guide the translation order, and (3) provide a rich context to the LLM. % with translation.
-DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge demonstrates an \emph{explicit} use-def or caller-callee relationship between nodes. Cyclic DGs are inevitable in a large C codebase due to mutual recursion, forward declarations, and complex header inclusions. \approach detects strongly connected nodes using Tarjan's algorithm~\cite{tarjan1972depth} and condenses each into a \emph{super translation unit}, enabling the LLM to generate appropriate Rust constructs such as mutually recursive data structures. For large super translation units, \approach reconfigures a lower $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for involved methods to break them down, and re-evaluate dependencies.  
+DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge demonstrates an \emph{explicit} use-def or caller-callee relationship between nodes. Cyclic DGs are inevitable in a large C codebase due to mutual recursion, forward declarations, and complex header inclusions. \approach detects strongly connected nodes using Tarjan's algorithm~\cite{tarjan1972depth} and condenses each into a \emph{super translation unit}, enabling the LLM to generate appropriate Rust constructs such as mutually recursive data structures. For large super translation units, \approach reconfigures a lower $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for involved methods to break them down, and re-evaluate dependencies.
 % or carefully designed module hierarchies.
 
 \begin{figure*}
