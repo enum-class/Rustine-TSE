@@ -3,15 +3,16 @@
 \label{subsec:rq-llm}
 
 \begin{table*}[t]
+    \scriptsize
     \centering
-    \caption{Results with \haiku. App/Tests Compiles: number of subjects (out of $22$) with compilable application/test code; Mean \% Passed: per-project mean of passed assertions over all $22$ subjects, counting failures as $0$. For baselines, safety metrics are totals over the subjects where both the baseline and \approach compile (\# Subj.), with \approach totals on the same subjects in parentheses. \textcolor{pastelgreen}{\rule{2.5ex}{1.5ex}} indicates the baseline is better than \approach.}
+    \caption{Safety and validation results in translations with \haiku by \approach and LLM-based baselines reported as [\approach, \saferrust, \ptrtrans, \evoc, \recode{}]. ``$-$'' indicates that the pipeline crashed or generated non-compilable code. \textcolor{pastelgreen}{\rule{2.5ex}{1.7ex}} indicates the best performance.}
     \vspace{-2pt}
     \input{Tables/Haiku}
     \vspace{-10pt}
     \label{table:haiku}
 \end{table*}
 
-To assess whether our results depend on the DeepSeek models, we re-ran \approach and the LLM-based baselines (\saferrust, \ptrtrans, \evoc, and \recode) with \haiku~\TODO{cite}. \TODO{describe how the two tiers of \approach are configured with \haiku (e.g., effort levels), and whether \orbit was run.} Table~\ref{table:haiku} summarizes the results.
+To assess whether our results depend on the DeepSeek models, we re-ran \approach and the LLM-based baselines (\saferrust, \ptrtrans, \evoc, and \recode) with \haiku~\cite{claude-haiku-5-5}. For \approach, we use \haiku as both the general and the reasoning model; all other settings ($A_{base}$, $A_{reason}$, $A_{max}$) remain unchanged. \TODO{state whether \orbit was run with \haiku.} Table~\ref{table:haiku} summarizes the results.
 
 \textbf{With \haiku, \approach again generates compilable application and test code for all $22$ subjects, and passes all assertions in $19$ subjects}, compared to $13$ with the DeepSeek models. The remaining three subjects pass $89\%$ (\emph{libzahl}), $94\%$ (\emph{tulipindicator}), and $57\%$ (\emph{mimalloc}) of assertions, and the per-project mean pass rate rises from $89.0\%$ to $97.3\%$. \approach thus benefits directly from a stronger model without any changes to the pipeline.
 
