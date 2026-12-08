@@ -1,0 +1,13 @@
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Technique}} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{App}\\ \textbf{Compiles}\end{tabular}} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{Tests}\\ \textbf{Compile}\end{tabular}} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{100\%}\\ \textbf{Passed}\end{tabular}} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{Mean \%}\\ \textbf{Passed}\end{tabular}} & \multirow{2}{*}{\textbf{\# Subj.}} & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{Pointer}\\ \textbf{Arith.}\end{tabular}} & \multicolumn{2}{c|}{\textbf{Raw Pointers}} & \multicolumn{3}{c|}{\textbf{Unsafe}} \\ \cline{8-12}
+ & & & & & & & \textbf{Decl.} & \textbf{Deref.} & \textbf{Lines} & \textbf{Casts} & \textbf{Calls} \\ \hline
+\approach & $22$ & $22$ & $19$ & $97.3$ & $22$ & $217$ & $513$ & $792$ & $4{,}812$ & $670$ & $1{,}980$ \\ \hline
+\recode & $22$ & $22$ & $20$ & $97.8$ & $22$ & $\colorbox{pastelgreen}{193}$~$(217)$ & $\colorbox{pastelgreen}{495}$~$(513)$ & $\colorbox{pastelgreen}{612}$~$(792)$ & $5{,}073$~$(4{,}812)$ & $\colorbox{pastelgreen}{561}$~$(670)$ & $\colorbox{pastelgreen}{1{,}785}$~$(1{,}980)$ \\ \hline
+\ptrtrans & $21$ & $20$ & $20$ & $90.9$ & $21$ & $204$~$(166)$ & $134$~$(113)$ & $104$~$(80)$ & $2{,}566$~$(2{,}042)$ & $260$~$(205)$ & $1{,}305$~$(1{,}092)$ \\ \hline
+\evoc & $18$ & $18$ & $5$ & $53.5$ & $18$ & $184$~$(153)$ & $134$~$(103)$ & $87$~$(65)$ & $2{,}319$~$(1{,}950)$ & $227$~$(184)$ & $1{,}072$~$(1{,}048)$ \\ \hline
+\saferrust & $21$ & $16$ & $15$ & $72.0$ & $21$ & $3{,}042$~$(166)$ & $1{,}966$~$(113)$ & $4{,}087$~$(80)$ & $30{,}000$~$(2{,}042)$ & $8{,}119$~$(205)$ & $14{,}027$~$(1{,}092)$ \\ \hline
+\end{tabular}

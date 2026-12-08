@@ -1,0 +1,20 @@
+%\vspace{-7pt}
+\subsection{RQ7. Generalizability to Other LLMs}
+\label{subsec:rq-llm}
+
+\begin{table*}[t]
+    \centering
+    \caption{Results with \haiku. App/Tests Compiles: number of subjects (out of $22$) with compilable application/test code; Mean \% Passed: per-project mean of passed assertions over all $22$ subjects, counting failures as $0$. For baselines, safety metrics are totals over the subjects where both the baseline and \approach compile (\# Subj.), with \approach totals on the same subjects in parentheses. \textcolor{pastelgreen}{\rule{2.5ex}{1.5ex}} indicates the baseline is better than \approach.}
+    \vspace{-2pt}
+    \input{Tables/Haiku}
+    \vspace{-10pt}
+    \label{table:haiku}
+\end{table*}
+
+To assess whether our results depend on the DeepSeek models, we re-ran \approach and the LLM-based baselines (\saferrust, \ptrtrans, \evoc, and \recode) with \haiku~\TODO{cite}. \TODO{describe how the two tiers of \approach are configured with \haiku (e.g., effort levels), and whether \orbit was run.} Table~\ref{table:haiku} summarizes the results.
+
+\textbf{With \haiku, \approach again generates compilable application and test code for all $22$ subjects, and passes all assertions in $19$ subjects}, compared to $13$ with the DeepSeek models. The remaining three subjects pass $89\%$ (\emph{libzahl}), $94\%$ (\emph{tulipindicator}), and $57\%$ (\emph{mimalloc}) of assertions, and the per-project mean pass rate rises from $89.0\%$ to $97.3\%$. \approach thus benefits directly from a stronger model without any changes to the pipeline.
+
+\recode, which could not translate any subject with \llmr, is the only baseline that also compiles all $22$ subjects with \haiku, with comparable functional correctness (all assertions passed in $20$ subjects; $97.8\%$ mean). Its translations contain fewer pointer arithmetic instances, raw pointer declarations/dereferences, unsafe type casts, and unsafe calls in total, while \approach produces fewer unsafe lines. \TODO{compare the cost and time of \approach and \recode with \haiku.}
+
+The remaining baselines stay behind \approach: on their mutual subjects, \ptrtrans, \evoc, and \saferrust produce more pointer arithmetic, raw pointers, and unsafe constructs than \approach in total. \ptrtrans fails on \emph{mimalloc}, and its \emph{tulipindicator} tests do not compile. \evoc fails on \emph{grabc}, \emph{zopfli}, \emph{tulipindicator}, and \emph{mimalloc}, and passes all assertions in only $5$ subjects. \saferrust fails on \emph{mimalloc}, and its tests crash or do not compile for $5$ subjects.
