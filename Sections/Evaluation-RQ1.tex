@@ -71,7 +71,7 @@ LLM-based baselines also introduce more pointer arithmetic: on mutual subjects, 
     \label{fig:ablation}
 \end{figure*}
 
-Figure~\ref{fig:codeqq}a compares the readability of \approach translations with others on the overlapping projects. \textbf{\approach translations consistently score lower Halstead and higher SEI}, but their median cognitive complexity is higher than that of all baselines. Figure~\ref{fig:codeqq}b shows the TSI-normalized number
+Figure~\ref{fig:codeqq}a compares the readability of \approach translations with others on the overlapping projects. \textbf{\approach translations consistently score lower Halstead and higher SEI}, but their median cognitive complexity is higher than that of all baselines. Figure~\ref{fig:codeqq}b shows the TSI-normalized number of \texttt{\small{Clippy}} flags
 for \approach and baselines concerning mutual projects. Figure~\ref{fig:clippy} shows the mutual comparison for each \texttt{\small{Clippy}} flag.  \textbf{\approach raises fewer flags per normalized KLoC than all baselines except \ptrtrans}, i.e., it better adheres to Rust's idiomatic patterns. \approach consistently raises fewer \texttt{\small{complexity}} and \texttt{\small{correctness}} flags. 
 Transpiler-based approaches raised almost \emph{zero} \texttt{\small{perf}} warnings. A deeper investigation reveals unsafe blocks, abundant in their translations, escape linter checks (false negatives). The example of Figure~\ref{fig:perf-example} shows an unsafe \ctorust translation, using the C API and raw pointers to copy the buffer. \approach translation is safe with no pointers, but \texttt{\small{Clippy}} suggests using \texttt{\small{copy_from_slice}} rather than a \texttt{\small{loop}}. 
 

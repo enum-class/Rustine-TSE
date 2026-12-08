@@ -20,7 +20,7 @@ Figure~\ref{fig:overview} shows an overview of \approach. \approach standardizes
 Large units may exceed the context window, or the LLM may struggle to maintain attention across the entire scope, leading to suboptimal translation quality~\cite{liu2024lost}. In the case of translation bugs, the LLM is more likely to succeed in repair by focusing on smaller code.
 \approach employs a flow-sensitive analysis to break down translation units larger than $50\%$ of the LLM context window prior to translation, using Algorithm~\ref{alg:function-breakdown}. For a translation unit larger than a breakdown threshold $\theta_f$, \approach determines the basic blocks within the control flow structures.
 The blocks with no early exit points, e.g., \texttt{\small{return}}, \texttt{\small{goto}}, \texttt{\small{continue}} or \texttt{\small{break}} statements are selected for breakdown.
-\approach moves them to new helper functions and replaces each with a functional call.
+\approach moves them to new helper functions and replaces each with a function call.
 The return type of the new helper functions is \texttt{\small{void}} and the input parameters are all variables accessed or modified within the block, passed by reference where necessary.
 
 \begin{algorithm}[t]
@@ -47,7 +47,7 @@ The return type of the new helper functions is \texttt{\small{void}} and the inp
 \approach performs a context-sensitive static analysis to construct a Dependence Graph (DG) for a C project by tracking caller-callee relationships, references to other types within structures, global state flows, and lifetime dependencies.
 It %between variables. \approach 
 uses DG to (1) construct a project skeleton, (2) guide the translation order, and (3) provide a rich context to the LLM. % with translation.
-DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge demonstrates an \emph{explicit} use-def or caller-callee relationship between nodes. Cyclic DGs are inevitable in a large C codebase due to mutual recursion, forward declarations, and complex header inclusions. \approach detects strongly connected nodes using Tarjan's algorithm~\cite{tarjan1972depth} and condenses each into a \emph{super translation unit}, enabling the LLM to generate appropriate Rust constructs such as mutually recursive data structures. For large super translation units, \approach reconfigures a lower $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for involved methods to break them down, and re-evaluate dependencies.
+DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge demonstrates an \emph{explicit} use-def or caller-callee relationship between nodes. Cyclic DGs are inevitable in a large C codebase due to mutual recursion, forward declarations, and complex header inclusions. \approach detects strongly connected nodes using Tarjan's algorithm~\cite{tarjan1972depth} and condenses each into a \emph{super translation unit}, enabling the LLM to generate appropriate Rust constructs such as mutually recursive data structures. For large super translation units, \approach reconfigures a lower $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for involved methods to break them down, and re-evaluates dependencies.
 % or carefully designed module hierarchies.
 
 \begin{figure*}
@@ -86,7 +86,7 @@ Accurate translation of API invocations requires finding each call's target-lang
 \approach translates a project in the reverse topological order of the DG, using Algorithm~\ref{alg:main-loop}. %For each translation unit, it starts by prompting a general LLM. 
 The initial translation prompt contains C code, a fixed in-context learning (ICL)~\cite{brown2020language} example (to illustrate an idiomatic Rust translation of a sample C code to the model), 
 %language-level hint rules, 
-dependencies (e.g., global variables, used structs, function signatures of translated callees), and the context related to invoked C libraries (\S \ref{subsub:API-invocation}). \approach re-prompts the general LLM with a maximum budget of $A_{base}$, providing compilation errors as feedback to the model (line 3--5). Most compilation errors stem from violations of Rust’s strict safety rules, hence, iterative feedback may not help to resolve them. Thus, when reaching the $A_{base}$ budget, \approach switches to the reasoning model to analyze the nature of errors (lines 6--9), and helps it with \emph{adaptive} ICL examples (\S \ref{subsub:adaptive-ICL}).
+dependencies (e.g., global variables, used structs, function signatures of translated callees), and the context related to invoked C libraries (\S \ref{subsub:API-invocation}). \approach re-prompts the general LLM with a maximum budget of $A_{base}$, providing compilation errors as feedback to the model (lines 3--5). Most compilation errors stem from violations of Rust’s strict safety rules, hence, iterative feedback may not help to resolve them. Thus, when reaching the $A_{base}$ budget, \approach switches to the reasoning model to analyze the nature of errors (lines 6--9), and helps it with \emph{adaptive} ICL examples (\S \ref{subsub:adaptive-ICL}).
 
 %State-of-the-art LLMs can reliably produce syntactically correct Rust code. 
 %, particularly ownership and borrowing. 
@@ -157,7 +157,7 @@ Guided by the ICL example, \approach implements the same transformation to \text
 \end{wrapfigure}
 \end{comment}
 
-\approach refactors the Rust code in a separate pass to fix remaining safety issues, deferring quality improvements until a compilable, likely-correct translation exists. Next, it executes the translated tests. As a proxy for the quality of test translation, \approach checks if the original and translated tests have (1) the same number of assertions (2) of similar checks. Otherwise, important assertions may have been deleted or changed during translation. 
+\approach refactors the Rust code in a separate pass to fix remaining safety issues, deferring quality improvements until a compilable, likely-correct translation exists. Next, it executes the translated tests. As a proxy for the quality of test translation, \approach checks if the original and translated tests have (1) the same number of assertions and (2) similar checks. Otherwise, important assertions may have been deleted or changed during translation. 
 
 Upon execution failure, \approach temporarily disables the failed assertions (corresponding to the reported panics) or the test (in case of other runtime errors). It then enables them one by one \emph{from the top}, and marks the top $n$ functions on the stack trace as potential culprits. If a culprit is a \emph{focal method} examined by a \emph{passing assertion/test}, \approach replaces it with the next function in the stack trace. This avoids re-translating functions that demonstrated correct behavior under other test scenarios~\cite{pearson2017evaluating}.
 %, following established principles of test-based behavioral consistency~\cite{pearson2017evaluating}. 

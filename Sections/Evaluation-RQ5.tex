@@ -5,4 +5,4 @@
 The cost of translation using \approach ranged from $\$0.34$ to $\$7.99$ (average=$\$1.63$), \textbf{demonstrating cost-efficiency}. The cost of automated debugging is negligible compared to actual translation, as the LLM attempts to fix only a few suspicious functions. For example, in \emph{libtree}, translation and debugging cost $\$3.10$ and $\$0.10$ ($3\%$ of the total cost), respectively.
 \textbf{There is a significant correlation between the translation cost and project size} in C ($\rho=0.91$, p-value$=4.94e-9<0.05$) and Rust ($\rho=0.95$, p-value$=1.63e-12<0.05$). Besides size, complex logic, and specific program properties, e.g., heavy use of global variables or dependencies, contribute to translation cost.
 The translation process dominates the overall runtime, ranging from $3$ to $41$ minutes (average = $13$ minutes), and other steps take less than a few seconds.
-There is a \emph{strong correlation} between translation time and project size C ($\rho=0.89$, p-value$=2.40e-8<0.05$).
+There is a \emph{strong correlation} between translation time and project size in C ($\rho=0.89$, p-value$=2.40e-8<0.05$).
