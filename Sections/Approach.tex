@@ -164,7 +164,7 @@ Upon execution failure, \approach temporarily disables the failed assertions (co
 Next, \approach prompts the reasoning LLM to fix the semantic mismatch, providing C code and Rust translation of culprits, and \texttt{\small stderr} context. If re-translation is not compilable, \approach reverts changes and disables the failing assertion again. If the re-execution results in a test/assertion pass without failing prior passing tests/assertions, \approach considers the semantic mismatch resolved. 
 
 %The debugging approach considers a subset of potential culprits to be lightweight in terms of time and cost. 
-When automated debugging cannot fix a semantic mismatch, the debugging process can help a human expert to see the full stack trace and re-translation, but use their expertise and reasoning to locate and fix the semantic mismatch. 
+
 
 
 

@@ -7,19 +7,4 @@ The last column of Table~\ref{table:effectiveness-safety} shows translation vali
 Cases where the pipeline crashed or the translated tests are not compilable (\S\ref{subsec:rq-effectiveness}) are marked with ``$-$''. \evoc translations of \emph{avl-tree}, \emph{libtree}, \emph{libzahl}, and \emph{binn} compile but pass no assertions. Some techniques drop assertions during translation (e.g., \emph{qsort} with \ctorust, \saferrust, \crown, and \laertes).
 %has $11$ assertions fewer than the original). 
 
-\approach passes all tests and assertions in $13$ projects. The assertion pass rate across $22$ projects is $87.0\%$; the unweighted per-project mean is $89.0\%$, and the median is $100\%$, indicating the aggregate is not driven by the two largest test suites (\emph{genann} and \emph{lodepng}). While \approach does not pass all the tests with its default models, it generates compilable and idiomatic Rust code. %Depending on resource availability, users can either run \approach with default models and update translations to pass all tests, or use stronger models to complete the task automatically with \approach. 
-As a proxy to show the maintainability of \approach translations with default weaker but affordable models, we asked a developer with more than ten years of relevant industry experience---proficient in C and Rust
-%---and no familiarity\footnote{No familiarity with projects determines an upper bound for the amount of time required 
-to fix semantic mismatches in \approach translations,
-%, compared to the developers of these projects.} with the subjects to repair the translations 
-within a budget of $10$ hours per project. \emph{mimalloc}, our real-world case study (§\ref{subsec:rq-scale}), was treated separately without a fixed time budget given its scale. The developer used \approach debugging support. 
-
-A developer resolved the semantic mismatches, excluding \emph{mimalloc}, within $2.8$ hours (min=$0.33$, max=$6$) and changed $6.23$ lines, on average. 
-%Figure~\ref{fig:manual-debugging} shows the developer's effort. 
-%Spearman Rank Order Correlation~\cite{inbook} reveals a strong correlation between project size and effort to fix semantic mismatches ($\rho=0.86$, p-value$=1.59e-4<0.05$). 
-The developer reported that \approach's debugging information was \textbf{useful to pinpoint semantic mismatches}, and noted \textbf{the nature of the mismatch} and size of the project as important factors in effort ($\rho_{size}=0.86$, p-value$=1.59e-4<0.05$).  
-
-%The human developer achieved a $100\%$ assertion pass rate on $11$ remaining projects, averaging $4.5$ hours (min=$0.33$, max=$10$). For \emph{tulipindicator} (ID=$23$) and \emph{lodepng} (ID=$20$), the pass rate after manual effort was $94\%$ and $76\%$, respectively. Figure~\ref{fig:manual-debugging} shows the developer's effort. Spearman Rank Order Correlation~\cite{inbook} reveals a strong correlation between project size and effort to fix semantic mismatches ($\rho=0.86$, p-value$=1.59e-4<0.05$). The developer reported that \approach's debugging information was \textbf{useful to pinpoint semantic mismatches}, and noted \textbf{the nature of the mismatch} as an additional factor in effort beyond size.  
-
-%\vspace{-5pt}
-%Table~\ref{table:effectiveness-validation} shows that \approach, fully automated or with \emph{low-effort} human intervention, \textbf{generates semantically equivalent translations}. 
+\approach passes all tests and assertions in $13$ projects. The assertion pass rate across $22$ projects is $87.0\%$; the unweighted per-project mean is $89.0\%$, and the median is $100\%$, indicating the aggregate is not driven by the two largest test suites (\emph{genann} and \emph{lodepng}). While \approach does not pass all the tests with its default models, it generates compilable and idiomatic Rust code; with \haiku, it passes all assertions in $19$ subjects (\S\ref{subsec:rq-llm}).

@@ -159,9 +159,6 @@
 \draw[flow, draw=failRed!85] (run.south) -- node[right, note, text=failRed!85] {fail} (iso.north);
 \draw[flow] (iso.south) -- (fix.north);
 \draw[thinflow] (fix.west) -- ++(-0.4,0) |- node[pos=0.25, sloped, below, note] {re-run} (run.west);
-\node[text=ink, font=\Large] (hum) at (25.15,1.8) {\faUserCog};
-\node[note, anchor=north] at (25.15,1.45) {expert};
-\draw[thinflow, dashed] (hum.west) -- (fix.east);
 \node[note, text=passGreen, anchor=south] at (26.4,3.85) {\faCheck\ pass};
 
 % =====================================================================
