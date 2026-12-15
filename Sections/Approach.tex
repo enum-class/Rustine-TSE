@@ -59,10 +59,10 @@ DG reflects dependencies among functions, structs, unions, global variables, and
 %\end{minipage}
 \vspace{-10pt}
 \caption{An example of in-context learning from \textit{tulipindicator} project. 
-(a) error message; (b) buggy translation;
-(c) compilable Rust translation;
-(d, e) ICL example: buggy code;
-(f) ICL example: fixed code}
+(a) error message, (b) buggy translation,
+(c) compilable Rust translation,
+(d, e) ICL example with buggy code, and
+(f) ICL example with fixed code}
 \vspace{-12pt}
 \label{fig:icl}
 \end{figure*}
@@ -71,7 +71,7 @@ DG reflects dependencies among functions, structs, unions, global variables, and
 % \vspace{-5pt}
 \subsubsection{Cross-language API Translation}
 \label{subsub:API-invocation}
-Accurate translation of API invocations requires finding each call's target-language equivalent, so \approach treats them as explicit dependencies. For standard-library calls, it attaches the API description and synopsis from Linux documentation~\cite{linux-man-pages}; for external libraries it locates an existing Rust wrapper crate (e.g., \texttt{\small{ncurses-rs}}~\cite{ncursesrs}) or, failing that, generates Foreign Function Interface (FFI) bindings via bindgen~\cite{rustbindgen} and supplies them in the prompt. This context proved effective (\S \ref{sec:evaluation}) where most C APIs have a Rust equivalent, and \approach fell back to FFI in only one case (\texttt{\small{X11}} in \emph{grabc}).
+Accurate translation of API invocations requires finding each call's target-language equivalent, so \approach treats them as explicit dependencies. For standard-library calls, it attaches the API description and synopsis from Linux documentation~\cite{linux-man-pages}. For external libraries, it locates an existing Rust wrapper crate (e.g., \texttt{\small{ncurses-rs}}~\cite{ncursesrs}) or, failing that, generates Foreign Function Interface (FFI) bindings via bindgen~\cite{rustbindgen} and supplies them in the prompt. This context proved effective (\S \ref{sec:evaluation}) where most C APIs have a Rust equivalent, and \approach fell back to FFI in only one case (\texttt{\small{X11}} in \emph{grabc}).
 % An important consideration in real-world code translation is ensuring accurate translation of API invocations, which requires understanding the semantics of the original call and finding its equivalent in the target language, if any. This makes API invocations essential dependency points that must be explicitly identified and analyzed.
 % API invocations either belong to standard libraries (e.g., \texttt{\small{atof}} and \texttt{\small{isatty}}) or external libraries (e.g., \texttt{\small{ncurses}}~\cite{ncurses}). \approach first locates all API invocations in C, and augments each function with its invoked APIs listed as dependencies.
 % For standard library functions, \approach also retrieves and adds the API description and synopsis from Linux documentation~\cite{linux-man-pages}. 
