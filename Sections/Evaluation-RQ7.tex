@@ -12,7 +12,7 @@
     \label{table:haiku}
 \end{table}
 
-To check whether our results depend on the DeepSeek models, we re-ran \approach and the LLM-based baselines (\saferrust, \ptrtrans, \evoc, and \recode) with \haiku~\cite{claude-haiku-5-5}. \approach uses \haiku as both the general and the reasoning model, with the same $A_{base}$, $A_{reason}$, and $A_{max}$ as before. Table~\ref{table:haiku} summarizes the results, and our artifact~\cite{website} contains the per-subject numbers.
+To check whether our results depend on the DeepSeek models, we re-ran \approach and the LLM-based baselines (\saferrust, \ptrtrans, \evoc, and \recode) with \haiku~\cite{claude-haiku-5-5}. \approach uses \haiku as both the general and the reasoning model, with the same $A_{base}$, $A_{reason}$, and $A_{max}$ as before. Table~\ref{table:haiku} summarizes the results.
 
 \textbf{With \haiku, \approach again generates compilable application and test code for all $22$ subjects, and passes all assertions in $19$ of them}, up from $13$ with the DeepSeek models. The other three subjects pass $89\%$ (\emph{libzahl}), $94\%$ (\emph{tulipindicator}), and $57\%$ (\emph{mimalloc}) of their assertions, which raises the per-project mean pass rate from $89.0\%$ to $97.3\%$. The improvement required no change to the pipeline, and the translation is also cheaper than with the DeepSeek models ($\$1.34$ vs. $\$1.63$ per subject on average).
 
