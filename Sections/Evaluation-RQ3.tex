@@ -13,7 +13,7 @@
   \label{fig:icl-distribution}
 \end{figure}
 %To investigate the effectiveness of pointer operation resolution, we 
-To isolate the contributions of the post-translation refactoring and adaptive ICL, we run two ablations, each removing one of them, restricted to the $14$ subjects with at least one pointer-arithmetic or unsafe construct.
+To isolate the contributions of the post-translation refactoring and adaptive ICL, we run two ablations, each removing one of them, restricted to the $14$ subjects that contain pointer arithmetic in C and remain compilable under both ablations; \emph{libcsv} and \emph{mimalloc}, which also contain pointer arithmetic, do not compile under at least one of them.
 
 Removing post-translation refactoring \textbf{increases} pointer arithmetic, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ by $4.4\%$, $13.1\%$/$20.9\%$, and $\langle 15.2\%, 1.1\%, 18.1\% \rangle$ (Figure~\ref{fig:ablation}). \textbf{Removing adaptive ICL examples has a much larger effect}: the same metrics increase by $66.9\%$, $89.1\%$/$171.0\%$, and $\langle 101\%, 102\%, 104\% \rangle$, i.e., the number of unsafe constructs roughly doubles. This suggests that without targeted examples for persistent compilation errors, the LLM falls back to raw pointers and unsafe code to obtain compilable translations.
 
