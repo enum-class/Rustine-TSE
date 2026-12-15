@@ -1,7 +1,7 @@
 \centering
 \setlength{\tabcolsep}{1pt}
 \footnotesize
-\resizebox{\textwidth}{!}{
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{|c|c|c|c|c|c|c|c|cc|c|cc|ccc|}
 \hline
 
@@ -9,7 +9,7 @@
 \multirow{3}{*}{\textbf{Subject}} & 
 \multirow{3}{*}{\textbf{LoC}} & 
 \multirow{3}{*}{\textbf{\# Files}} & 
-\multirow{3}{*}{\textbf{\# Functions}} &
+\multirow{3}{*}{\textbf{\# Fns}} &
 \multirow{3}{*}{\textbf{\# Structs}} &
 \multirow{3}{*}{\textbf{\# Unions}} &
 \multirow{3}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Global}\\ \textbf{Variables}\end{tabular}} &
@@ -32,7 +32,7 @@
 \multicolumn{2}{c|}{} &
 
 \multicolumn{2}{c|}{\textbf{\% Coverage}} &
-\multirow{2}{*}{\textbf{\# Tests (Assertions)}} 
+\multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Tests}\\ \textbf{(Assertions)}\end{tabular}} 
 \\ \cline{9-10} \cline{12-13} \cline{14-15}
 
 & 
@@ -44,10 +44,10 @@
 & 
 & 
 \multicolumn{1}{c|}{\textbf{Config}} &
-\textbf{Function} &
+\textbf{Func.} &
 &
-\multicolumn{1}{c|}{\textbf{Declarations}} &
-\textbf{Dereferences} &
+\multicolumn{1}{c|}{\textbf{Decl.}} &
+\textbf{Deref.} &
 
 \multicolumn{1}{c|}{\textbf{Func}} &
 \multicolumn{1}{c|}{\textbf{Line}} & 
@@ -476,4 +476,4 @@ $60(12426)$
 
 \hline
 \end{tabular}
-}
+\end{adjustbox}
