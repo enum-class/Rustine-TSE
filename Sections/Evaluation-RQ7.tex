@@ -5,7 +5,7 @@
 \begin{table*}[t]
     \footnotesize
     \centering
-    \caption{Translation results with \haiku. Safety columns show the change in each metric relative to \approach on mutual subjects. Mean \% Passed counts failed subjects as $0$.}
+    \caption{Translation results with \haiku. Safety columns show the change in each metric relative to \approach on subjects both translated. Mean \% Passed counts failed subjects as $0$.}
     \vspace{-2pt}
     \input{Tables/Haiku}
     \vspace{-10pt}
@@ -16,7 +16,7 @@ To measure how sensitive \approach is to the underlying LLM, and to compare it w
 
 \textbf{\approach compiles all $22$ subjects under both model configurations, and \haiku improves its functional correctness.} With \haiku, it passes all assertions in $19$ subjects, up from $13$ with the DeepSeek models. The other three subjects pass $89\%$ (\emph{libzahl}), $94\%$ (\emph{tulipindicator}), and $57\%$ (\emph{mimalloc}) of their assertions, which raises the per-subject mean pass rate from $89.0\%$ to $97.3\%$. Translation with \haiku is also cheaper ($\$1.34$ vs. $\$1.63$ per subject on average).
 
-\textbf{Compared with the neurosymbolic baselines, \approach produces safer translations.} Because these baselines cost about as much and take about as long as \approach ($\$1.36$--$\$1.43$ and $13$--$17$ minutes per subject, vs. $\$1.34$ and $12$ minutes), the comparison isolates translation quality. On their mutual subjects, \ptrtrans and \evoc translations contain $20$--$23\%$ more pointer arithmetic, $19$--$34\%$ more raw pointer declarations/dereferences, and up to $27\%$ more unsafe constructs than \approach. \saferrust, which builds on \ctorust output, produces $13$--$51$ times more.
+\textbf{Compared with the neurosymbolic baselines, \approach produces safer translations.} Because these baselines cost about as much and take about as long as \approach ($\$1.36$--$\$1.43$ and $13$--$17$ minutes per subject, vs. $\$1.34$ and $12$ minutes), the comparison isolates translation quality. On the subjects each shares with \approach, \ptrtrans and \evoc translations contain $20$--$23\%$ more pointer arithmetic, $19$--$34\%$ more raw pointer declarations/dereferences, and up to $27\%$ more unsafe constructs than \approach. \saferrust, which builds on \ctorust output, produces $13$--$51$ times more.
 
 These baselines also compile fewer subjects. \ptrtrans and \saferrust fail on \emph{mimalloc}, and \evoc fails on \emph{grabc}, \emph{zopfli}, \emph{tulipindicator}, and \emph{mimalloc}. Among the translations that compile, the \emph{tulipindicator} tests of \ptrtrans do not compile, the tests of \saferrust crash or do not compile for $5$ subjects, and \evoc passes all assertions in only $5$ subjects. \ptrtrans is the closest competitor on functional correctness: on the $20$ subjects where its tests run, it passes all assertions in $20$, and \approach in $19$.
 

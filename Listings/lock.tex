@@ -18,9 +18,9 @@ pub fn process_input(input: i32) {
     // Lock is held, and following function calls face a deadlock reading the variable
 \end{minted}
 \vspace{-8pt}
-% --- Manually Debugged ---
+% --- Rustine Debugging ---
 \begin{minted}[highlightlines={3,5}]{rust}
-         -- Manually Debugged Translation --
+              -- Rustine Debugging --
 pub fn process_input(input: i32) {
     let mut robot = ROBOT.lock().unwrap();
     let mut check_y = robot.as_ref().unwrap().y;

@@ -49,6 +49,7 @@ pub fn run_ti_ref(info: &TiIndicatorInfo, options: &[f64],
   let ret = (info.indicator_ref)(
     4000, Some(inputs_ref), Some(options), Some(outputs_ref)
   );
+  ret
 }
 \end{lstlisting}
 \vspace{-14pt}\centering{\scriptsize{(b)}}
@@ -68,6 +69,7 @@ pub fn run_ti_ref(info: &TiIndicatorInfo, options: &[f64], goal: i32
   let outputs_ref: &mut [&mut [f64]] = &mut [row0, row1, row2];
   let ret = (info.indicator_ref)(
     4000, Some(inputs_ref), Some(options), Some(outputs_ref));
+  ret
 }
 \end{lstlisting}
 \vspace{-14pt}\centering{\scriptsize{(c)}}

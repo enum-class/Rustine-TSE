@@ -14,16 +14,16 @@ v->p = p;
               -- Rustine Translation --
 v.capacity *= 2;
 let layout = Layout::array::<u64>(v.capacity).unwrap();
-let old_ptr = match & v.p {
-    Some(boxed) = > Box::into_raw(boxed.clone()) as *mut u64,
-    None = > unreachable !(),
+let old_ptr = match &v.p {
+    Some(boxed) => Box::into_raw(boxed.clone()) as *mut u64,
+    None => unreachable!(),
 };
-let ptr = unsafe{std::alloc::realloc(old_ptr as * mut u8, layout, v.capacity *std::mem::size_of::<u64>()) as * mut u64};
+let ptr = unsafe{std::alloc::realloc(old_ptr as *mut u8, layout, v.capacity * std::mem::size_of::<u64>()) as *mut u64};
 \end{minted}
 \vspace{-8pt}
-% --- Manually Debugged ---
+% --- Rustine Debugging ---
 \begin{minted}[highlightlines={4}]{rust}
-         -- Manually Debugged Translation --
+              -- Rustine Debugging --
 v.capacity *= 2;
 if let Some(ref mut inner_vec) = v.p
     { inner_vec.resize(v.capacity, 0); }

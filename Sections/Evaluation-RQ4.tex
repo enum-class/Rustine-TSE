@@ -6,17 +6,17 @@
 
 \subsubsection{Dynamic Memory Management}
 
-Manual dynamic memory management in C is unavoidable.
+When C programs resize a buffer, translations must preserve the validity of references to its contents.
 %due to the absence of high-level abstractions. 
 In complex cases,  
 %Developers must explicitly track allocation sizes, alignments, and pointer validity. \approach often mimics this low-level pattern in translations. Due to the inherent complexity, 
-translations may have pointer lifetimes after reallocation or fail to update references to the data.
+translations may keep using pointers after reallocation or fail to update references to the moved data.
 The code below is an example,
 %from \emph{buffer} project, 
 where the C code uses \texttt{\small{realloc}} to double the size of a dynamically growing buffer. \approach follows the same pattern, but fails to correctly handle memory alignment and pointer validity across the program.
 %Due to the complexity of Rust’s memory management mechanisms, automated debugging cannot fix the issue. 
 %The developer resolved the issue by replacing 
-The fix replaces raw pointers and \texttt{realloc} with \texttt{\small{Vec<T>}} directly in the struct layout, eliminating 
+\approach's automated debugging replaces raw pointers and \texttt{realloc} with \texttt{\small{Vec<T>}} directly in the struct layout, eliminating 
 %the need for 
 manual memory management.
 
@@ -30,10 +30,7 @@ manual memory management.
   \includegraphics[width=\linewidth]{Figures/iclflow.pdf}
   %\vspace{-10pt}
   \caption{
-  The lifetime of translation units through rounds of re-prompting. Flow width is proportional to the fraction of translation units.% following each path. 
-   Transition phases alternate between three rounds using the general LLM 
-  %($A_{base}$ attempts) 
-  and reasoning LLM}
+  The lifetime of translation units through rounds of re-prompting. Flow width is proportional to the fraction of translation units, and numbers are percentages of all units. Phases alternate between the general LLM ($A_{base}$ attempts) and the reasoning LLM with adaptive ICL ($A_{reason}$ attempts), three times each}
   %($A_{reason}$ attempts) with adaptive ICL}
   %\vspace{-10pt}
   \label{fig:iclflow}
@@ -49,14 +46,6 @@ When provided with sufficient context, \approach defines \texttt{\small{Vec<T>}}
 \vspace{3pt}
 \end{comment}
 
-\subsubsection{API Misuse}
-%API invocations in translations are either due to mapping the C APIs into their equivalents in Rust, or introducing a Rust API to implement a C code with no API, likely to generate a more idiomatic Rust. \approach is pretty successful in the former, due to pre-translation analysis (\S \ref{subsub:API-invocation}) and use of adaptive ICL examples (\S \ref{subsub:adaptive-ICL}). However, we 
-We observed a few cases where the LLM's creativity in using APIs led to incorrect initial translations. In the example below, \approach implemented reverse byte copying in C by combining \texttt{\small{to\_be\_bytes()}}, to convert a number to \emph{big-endian} bytes, followed by \texttt{\small{from\_be\_bytes()}}, to convert \emph{big-endian} bytes to a number, canceling the conversion. \approach debugging resolves the issue with proper API usage, \texttt{\small{to\_ne\_bytes()}} and \texttt{\small{from\_ne\_bytes()}}.
-
-\vspace{3pt}
-\input{Listings/binn-debug}
-\vspace{3pt}
-
 \subsubsection{Global Variables}
 
 %The LLM may struggle with initialization and the use of global variables due to strict ownership rules. Despite explicit guidance (context about global variables and in-context examples) to use \texttt{\small{lazy\_static}} for handling global state in Rust, the LLM sometimes failed to perform proper initialization. Consider the example below from \emph{tulipindicator}, where the C code has a global array of \texttt{\small{struct ti_indicator_info}}. \approach initial translation uses unsafe zero-initialization instead of properly populating the structure fields. The manually debugged version properly initializes each field with appropriate values.
@@ -69,8 +58,8 @@ We observed a few cases where the LLM's creativity in using APIs led to incorrec
 
 In Rust, locks acquired through \texttt{\small{Mutex::lock()}} are held until the guard goes out of scope, which can lead to deadlocks if not managed carefully. \approach sometimes failed to recognize when locks should be explicitly released, particularly in scenarios when a variable is accessed by multiple function calls within the same scope. In the example below, 
 %The example below shows such a case in \emph{robotfindskitten} project, where 
-the global variable \texttt{\small{robot}} is accessed but never released for subsequent function calls reading it. %In the manually fixed version, the developer 
-The fix explicitly drops the lock, resolving the deadlock.
+\texttt{\small{process\_input}} keeps the guard of the global \texttt{\small{ROBOT}} while functions it calls later try to acquire the same lock. %In the manually fixed version, the developer 
+\approach's automated debugging drops the guard explicitly, which resolves the deadlock.
 
 \vspace{3pt}
 \input{Listings/lock}
@@ -90,8 +79,7 @@ The fix explicitly drops the lock, resolving the deadlock.
 
 %\vspace{3pt}
 
-%The C code performs a straightforward byte swap by directly copying bytes in reverse order: \texttt{\small{dest[0] = source[3]}}, \texttt{\small{dest[1] = source[2]}}, etc. However, the initial translation introduces unnecessary complexity by calling \texttt{\small{to\_be\_bytes()}} to extract bytes, manually reversing them in the array constructor \texttt{\small{[source[3], source[2], source[1], source[0]]}}, and then calling \texttt{\small{from\_be\_bytes()}} to reconstruct the integer. The critical error is that this creates a \emph{double reversal}: \texttt{\small to\_be\_bytes()} already reverses bytes on little-endian systems (the common case), and then the manual array reversal \texttt{[3,2,1,0]} reverses them again, canceling out the intended swap and producing incorrect results on little-endian architectures. 
-%During automated debugging, \approach correctly uses \texttt{\small to\_ne\_bytes()} and \texttt{\small from\_ne\_bytes()}, which preserve the platform's native byte order without implicit conversions, and performs the reversal explicitly in a loop: \texttt{\small dest\_bytes[i] = source[3 - i]}. This makes the byte-by-byte correspondence with the C implementation transparent and platform-independent.
+
 
 
 
