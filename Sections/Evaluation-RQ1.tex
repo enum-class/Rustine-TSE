@@ -14,7 +14,7 @@ Table~\ref{table:effectiveness-safety} presents the translations of \approach wi
     \vspace{-8pt}
     \caption{Comparison of (a) translation readability
     %(Cognitive Complexity and Halstead: lower better; SEI: higher better)
-    and (b) $TSI \times Clippy_{flags}$ per KLoC}
+    and (b) $TSI \times Clippy_{flags}$ per KLoC of Rust code, i.e., flags per KLoC of C code}
     \vspace{-10pt}
     \label{fig:codeqq}
 \end{figure*}
@@ -72,14 +72,14 @@ The other LLM-based baselines also introduce more pointer arithmetic: on the sub
 \end{figure*}
 
 Figure~\ref{fig:codeqq}a compares the readability of \approach translations with others on the overlapping projects. \textbf{\approach translations consistently score lower Halstead and higher SEI}, but their median cognitive complexity is higher than that of all baselines. Figure~\ref{fig:codeqq}b shows the TSI-normalized number of \texttt{\small{Clippy}} flags
-for \approach and baselines on projects both translated. Figure~\ref{fig:clippy} shows the pairwise comparison for each \texttt{\small{Clippy}} flag.  \textbf{\approach raises fewer flags per normalized KLoC than all baselines except \ptrtrans}, i.e., it better adheres to Rust's idiomatic patterns. \approach consistently raises fewer \texttt{\small{complexity}} and \texttt{\small{correctness}} flags. 
-Transpiler-based approaches raised almost \emph{zero} \texttt{\small{perf}} warnings. A deeper investigation reveals unsafe blocks, abundant in their translations, escape linter checks (false negatives). The example of Figure~\ref{fig:perf-example} shows an unsafe \ctorust translation, using the C API and raw pointers to copy the buffer. \approach translation is safe with no pointers, but \texttt{\small{Clippy}} suggests using \texttt{\small{copy_from_slice}} rather than a \texttt{\small{loop}}. 
+for \approach and baselines on projects both translated. Figure~\ref{fig:clippy} shows the pairwise comparison for each \texttt{\small{Clippy}} flag.  \textbf{\approach raises fewer flags per KLoC of C code than all baselines except \ptrtrans}, i.e., it better adheres to Rust's idiomatic patterns. \approach consistently raises fewer \texttt{\small{complexity}} and \texttt{\small{correctness}} flags. 
+Transpiler-based approaches raised almost \emph{zero} \texttt{\small{perf}} warnings. Figure~\ref{fig:perf-example} shows one reason. The \ctorust translation copies the buffer by calling the C \texttt{\small{memcpy}} on raw pointers inside an \texttt{\small{unsafe}} function, and \texttt{\small{Clippy}} raises no \texttt{\small{perf}} warning for it. The \approach translation copies the buffer with a safe loop and no pointers, and \texttt{\small{Clippy}} suggests replacing the loop with \texttt{\small{copy_from_slice}}. 
 
 \begin{figure}[t]
     \centering
     \input{Listings/perf-warning-example}
     %\vspace{-5pt}
-    \caption{An example of \texttt{\small{clippy::perf}} warning for \approach, which was skipped in the \ctorust unsafe block}
+    \caption{A \texttt{\small{clippy::perf}} warning on the \approach translation of \emph{buffer}. The \ctorust translation calls \texttt{\small{memcpy}} and raises no such warning}
     \vspace{-4pt}
     \label{fig:perf-example}
 \end{figure}

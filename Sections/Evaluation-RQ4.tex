@@ -13,12 +13,10 @@ In complex cases,
 translations may keep using pointers after reallocation or fail to update references to the moved data.
 The code below is an example,
 %from \emph{buffer} project, 
-where the C code uses \texttt{\small{realloc}} to double the size of a dynamically growing buffer. \approach follows the same pattern, but fails to correctly handle memory alignment and pointer validity across the program.
+where the C code uses \texttt{\small{realloc}} to double the capacity of a growing buffer. The \approach translation follows the same pattern but builds the \texttt{\small{Layout}} for \texttt{\small{std::alloc::realloc}} after doubling \texttt{\small{capacity}}, whereas \texttt{\small{realloc}} requires the layout of the existing allocation. It also reallocates a clone of the boxed buffer, not the buffer stored in \texttt{\small{v.p}}.
 %Due to the complexity of Rust’s memory management mechanisms, automated debugging cannot fix the issue. 
 %The developer resolved the issue by replacing 
-\approach's automated debugging replaces raw pointers and \texttt{realloc} with \texttt{\small{Vec<T>}} directly in the struct layout, eliminating 
-%the need for 
-manual memory management.
+\approach's automated debugging replaces the raw pointers and \texttt{\small{realloc}} with a \texttt{\small{Vec<T>}} in the struct layout, which removes the manual memory management. Its \texttt{\small{resize}} call sets the vector's length to the new capacity and fills the new slots with zeros, which C's \texttt{\small{realloc}} leaves uninitialized.
 
 \vspace{4pt}
 \input{Listings/dyn}

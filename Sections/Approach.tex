@@ -58,11 +58,7 @@ DG reflects dependencies among functions, structs, unions, global variables, and
 \input{Figures/icl}
 %\end{minipage}
 \vspace{-10pt}
-\caption{An example of in-context learning from \textit{tulipindicator} project. 
-(a) error message, (b) buggy translation,
-(c) compilable Rust translation,
-(d) error message and (e) buggy code of the ICL example, and
-(f) fixed code of the ICL example}
+\caption{Adaptive ICL on \emph{tulipindicator}. The translation borrows the same buffer mutably three times (\texttt{\small{E0499}}). The ICL example shows how \texttt{\small{split\_at\_mut}} splits a buffer into disjoint mutable slices, and the fixed translation applies it to \texttt{\small{outref}}. (a) Error message, (b) buggy translation, and (c) compilable translation. (d) Error message, (e) buggy code, and (f) fixed code of the ICL example}
 \vspace{-12pt}
 \label{fig:icl}
 \end{figure*}
