@@ -1,4 +1,3 @@
-%\vspace{-3pt}
 \subsection{RQ1. Effectiveness in Translation}
 \label{subsec:rq-effectiveness}
 
@@ -7,13 +6,11 @@ Table~\ref{table:effectiveness-safety} presents the translations of \approach wi
 \textbf{The number of raw pointer declarations/dereferences is reduced by \approach from $5294$/$2559$ in C to $651$/$1018$ in Rust} (Tables~\ref{table:subjects} and~\ref{table:effectiveness-safety}). Transpiler-based techniques and \saferrust, which builds on \ctorust output, produce drastically more raw pointer declarations/dereferences on overlapping projects. \approach translations also contain \textbf{fewer raw pointer declarations/dereferences} than the other LLM-based baselines, despite using the weaker \llmv model: $151$/$105$ versus $253$/$163$ for \ptrtrans on the $21$ subjects both translated, and $138$/$84$ versus $198$/$128$ for \evoc on the $18$ subjects both translated.
 
 \begin{figure*}[t]
-    %\vspace{-0.6cm}
     \centering
     \scriptsize 
     \includegraphics[width=\linewidth]{Figures/merge-6-8.pdf}
     \vspace{-8pt}
     \caption{Comparison of (a) translation readability
-    %(Cognitive Complexity and Halstead: lower better; SEI: higher better)
     and (b) $TSI \times Clippy_{flags}$ per KLoC of Rust code, i.e., flags per KLoC of C code}
     \vspace{-10pt}
     \label{fig:codeqq}
@@ -21,7 +18,6 @@ Table~\ref{table:effectiveness-safety} presents the translations of \approach wi
 
 \begin{figure*}[t]
     \centering
-    %\vspace{-10pt}
     \includegraphics[width=\linewidth]{Figures/comparison.pdf}
     \vspace{-20pt}
     \caption{Pairwise comparison of \approach with others concerning raised \texttt{\small{Clippy}} flags on projects both translated}
@@ -29,41 +25,22 @@ Table~\ref{table:effectiveness-safety} presents the translations of \approach wi
     \label{fig:clippy}
 \end{figure*}
 
-% \textbf{\approach effectively resolved pointer operations} through refactoring,
-% %(\emph{Before} and \emph{After} columns in Table~\ref{table:subjects}), 
-% reducing them from $452$ to $14$ during pointer refactoring. During translation \approach resolves \emph{four} additional instances of pointer arithmetic in project \emph{genann},
-% %(ID=$9$), 
-% but surprisingly, adds $279$ new cases of pointer arithmetic in translations of $22$ projects (column \emph{Pointer Arithmetic} in Table~\ref{table:effectiveness-safety}).
 The original C code contains $440$ pointer-arithmetic instances across all 22 projects (Table~\ref{table:subjects}), and the translated Rust contains $302$ (column \emph{Pointer Arithmetic}, Table~\ref{table:effectiveness-safety}). \approach eliminates pointer arithmetic entirely in $6$ subjects (\emph{rgba}, \emph{grabc}, \emph{urlparser}, \emph{genann}, \emph{ht}, and \emph{zopfli}, with $99$ instances in C) and reduces it in $6$ others, e.g., from $136$ to $17$ in \emph{tulipindicator}. In $5$ subjects (\emph{buffer}, \emph{libopenaptx}, \emph{opl}, \emph{lodepng}, and \emph{mimalloc}), the translations contain more pointer arithmetic than the original C code. The remaining $5$ subjects have none in either.
-Our investigation shows the following two reasons for pointer arithmetic introduced during translation: (1) interacting with C libraries with no equivalence in Rust, e.g., operating system libraries, and (2) manipulating strings. Figure~\ref{code:safety} shows two examples. For \emph{bzip2}, the C program casts the opaque pointer \texttt{\small{BZFILE}} into structure type \texttt{\small{bzFile}}, and directly accesses its inner handle field, which is forbidden in Rust. %Rust forbids such casting and field access on opaque types. 
+Our investigation shows the following two reasons for pointer arithmetic introduced during translation: (1) interacting with C libraries with no equivalence in Rust, e.g., operating system libraries, and (2) manipulating strings. Figure~\ref{code:safety} shows two examples. For \emph{bzip2}, the C program casts the opaque pointer \texttt{\small{BZFILE}} into structure type \texttt{\small{bzFile}}, and directly accesses its inner handle field, which is forbidden in Rust.
 The translation maintains a separate array \texttt{\small{bz_fp}} of file pointers and computes the correct \texttt{\small{FILE}} via an offset derived from the opaque pointer’s address. For \emph{libtree}, the C program checks whether the variable \texttt{\small{soname}} is a valid offset not equal to \texttt{\small{MAX_OFFSET_T}}, and whether the string at position \texttt{\small{soname_buf_offset}} in \texttt{\small{s->string_table.arr}} appears in the exclude list, storing the result in \texttt{\small{in_exclude_list}}.
 Rust does not allow indexing raw bytes with arbitrary offsets, and \texttt{\small{\&[u8]}} or \texttt{\small{\&str}} slicing requires 
 valid 
-%UTF-8 and 
-known bounds. To avoid complex lifetime tracking and unsafe transmutes that could violate aliasing, the LLM %resorts to pointer arithmetic: it 
+known bounds. To avoid complex lifetime tracking and unsafe transmutes that could violate aliasing, the LLM
 computes the pointer to the start of the target string with \texttt{\small{.add(soname\_buf\_offset)}} and constructs a \texttt{\small{CStr}} directly from that address.
 
-\begin{comment}
-\begin{figure}[t]
-    \centering
-    \input{Listings/c2rustpointerinflation}
-    % \vspace{-2mm}
-    \caption{Pointer arithmetic inflation in \ctorust translation}
-    \label{c2rustsafety}
-\end{figure}
-\end{comment}
-
 \textbf{Transpiler-based techniques and \saferrust move the existing pointer arithmetic to translation, and also drastically inflate their usage} as they convert array subscript accesses (\texttt{\small{[]}}) to explicit pointer arithmetic, even in cases where the original C code was clean.
-%used clean, readable subscript notation. 
-%Compared to LLM-based approaches, 
-The other LLM-based baselines also introduce more pointer arithmetic: on the subjects both translated, \ptrtrans translations contain $355$ instances of pointer arithmetic, compared to $224$ in \approach, and \evoc translations contain $257$, compared to $207$ in \approach.
+The translations of the other LLM-based baselines also contain more pointer arithmetic than those of \approach. On the subjects both translated, \ptrtrans translations contain $355$ instances, compared to $224$ in \approach, and \evoc translations contain $257$, compared to $207$.
+
 \approach generates \textbf{considerably fewer unsafe constructs compared to transpiler-based approaches and \saferrust}. Compared to the other LLM-based baselines, the number of unsafe $\langle$lines, type casts, calls$\rangle$ in \approach is also lower: $\langle 2793, 284, 1403 \rangle$ versus $\langle 3183, 372, 1643 \rangle$ for \ptrtrans on the $21$ subjects both translated, and $\langle 2669, 258, 1348 \rangle$ versus $\langle 2874, 302, 1452 \rangle$ for \evoc on the $18$ subjects both translated.
-% However, the translations we compare with are achieved with OpenAI o1, stronger than \llmv, with the cost of  \$2,000 and a need for human intervention prior to translation. \approach with OpenAI o1 only costs $\$11.30$. 
 
 \begin{figure*}[t]
     \centering
     \scriptsize 
-    %\vspace{-20pt}
     \includegraphics[width=\linewidth]{Figures/abbol.pdf}
     \vspace{-0.2cm}
     \caption{Ablation study removing the post-translation refactoring (\emph{no post refactor}) and adaptive ICL examples (\emph{no ICL examples}). Dimensions are: A=Ptr arithmetic, B=Ptr declaration, C=Ptr dereferences, D=Unsafe lines, E=Unsafe type cast, F=Unsafe calls}
@@ -78,123 +55,8 @@ Transpiler-based approaches raised almost \emph{zero} \texttt{\small{perf}} warn
 \begin{figure}[t]
     \centering
     \input{Listings/perf-warning-example}
-    %\vspace{-5pt}
     \caption{A \texttt{\small{clippy::perf}} warning on the \approach translation of \emph{buffer}. The \ctorust translation calls \texttt{\small{memcpy}} and raises no such warning}
     \vspace{-4pt}
     \label{fig:perf-example}
 \end{figure}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-%\approach produces significantly more readable and maintainable code compared to mechanical translation approaches across multiple established metrics. \approach translations score $69.24$ cognitive complexity compared to $214.89$ in alternative approaches, representing a $67\%$ improvement. This reduction stems from \approach's ability to simplify complex control flow patterns and eliminate unnecessary nesting.
-%\textbf{Halstead Difficulty:} Difficulty is reduced by 53\% on average, indicating improved program comprehension and reduced likelihood of programming errors.
-%\textbf{Maintainability Index:} The SEI maintainability index improved by 891 points on average, suggesting enhanced long-term code maintenance prospects.
-%\textbf{Style Quality:} With only $12$ \texttt{clippy::style} warnings per KLoC, on average, \approach demonstrates superior adherence to Rust coding conventions. 
-%Detailed results are presented in Figure \ref{fig:idiomacity-comp}
-%From Cognitive Complexity point of view \approach achieves 47\% improvement over Syzygy (the best-performing baseline). More importantly, generated rust codes using \approach has Substantially higher Maintainability scores using the Software Engineering Institute (SEI) variant. These improvements demonstrate \approach's ability to produce code that is not only functionally correct but also maintainable and comprehensible. Detailed results are presented in Figure \ref{fig:codeqq}.
-
-
-%\reyhan{take a crack to "properly" discuss the results related to unsafe constrcuts.}
-%The translated Rust code is riddled with unsafe blocks and calls to unsafe functions , which essentially opt out of Rust's compile-time safety checks to preserve the original C program's functionality and logic. While this allows the translated code to compile and function like the original, it does not automatically inherit Rust's memory safety; the developer is still responsible for verifying the safety invariants within these generated unsafe sections, essentially moving the burden of memory safety from the compiler back onto the programmer for those specific translated constructs.
-
-%\reyhan{please create another figure to report the numbers for \approach and others per each specific clippy flag. We're better in many cases and we should "justify" the cases we're not better. You can have figure 10-a (the new one) and 10-b (current figure 10). if this does not work, please create a separate figure. In that figure, also report the style so that we can refer in the readability subsection}
-
-%\approach produces translations that better adhere to Rust's idiomatic patterns compared to existing approaches. Using TSI-normalized Clippy analysis, \approach generates code with \hl{13.34} warnings per KLoC, representing a \hl{38}\% improvement over baseline tools and approaching the 21 warnings per KLoC threshold for idiomatic Rust projects established in prior research.
-
-%: if a safer version is not compilable or functionally equivalent, they use the original C code inside \texttt{\small{unsafe}} constructs rather than generating a pure Rust translation. This observation is aligned with prior work~\cite{pan2024lost}, i.e., transpilers that also prioritize functional equivalence dominantly reuse \texttt{\small{unsafe}} original C code in translations. 
-
-%\approach demonstrates significantly improved adherence to Rust best practices compared to existing translation approaches. Using the idiomaticity metrics defined in Section 4.1.3 , our evaluation shows that \approach generates more idiomatic Rust code across all tested projects.
-
-%The most common remaining violations occur in complexity and style categories, typically from direct translation of C control flow patterns that could benefit from Rust's iterator-based approaches. This suggests \approach successfully avoids verbose or boilerplate-heavy code while maintaining functional equivalence.
-%While Clippy flags some correctness issues, detailed analysis reveals these are largely false positives or acceptable trade-offs:
-
-%\begin{itemize}[leftmargin=*]
-%\item \textbf{Type System Benefits}: Many warnings arise from C code using inappropriate types (e.g., \texttt{\small{int}} for lengths requiring bounds checking), while Rust's type system (\texttt{usize}) naturally prevents these issues. 
-%\item \textbf{FFI Limitations}: Some warnings originate from bindgen-generated FFI bindings rather than translated application logic. 
-%\item \textbf{Idiomatic Opportunities}: Flagged patterns often reflect valid C idioms with more idiomatic Rust equivalents (e.g., hardcoded constants vs. \texttt{\small{f64::consts::LOG2_E}}).
-%\end{itemize}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

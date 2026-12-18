@@ -4,7 +4,6 @@
     fontsize=\scriptsize, breaklines, breakanywhere,
     linenos, numbersep=2pt
 }
-% --- (a) bzip2 ---
 \begin{minted}[highlightlines={3}]{c}
            -- bzip2 Source Code in C --
 void BZ_API(BZ2_bzclose) (BZFILE* b) {
@@ -19,7 +18,6 @@ pub fn BZ2_bzclose(b: Option<&mut BZFILE>) {
 }
 \end{minted}
 \vspace{-3pt}{\centering\scriptsize (a)\par}\vspace{-3pt}
-% --- (b) libtree ---
 \begin{minted}[highlightlines={2}]{c}
          -- libtree Source Code in C --
 int in_exclude_list = soname != MAX_OFFSET_T && is_in_exclude_list(s->string_table.arr[soname_buf_offset]);

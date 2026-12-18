@@ -1,5 +1,3 @@
-% IEEE Transactions on Software Engineering (TSE) uses the IEEE Computer
-% Society journal format: IEEEtran with the `journal' and `compsoc' options.
 \documentclass[10pt,journal,compsoc]{IEEEtran}
 
 \input{macros}
@@ -12,23 +10,21 @@
         Tianran~Sun,
         Tianxiang~Wu,
         Zihan~Li,
-        and~Reyhaneh~Jabbarvand% <-this % stops a space
+        and~Reyhaneh~Jabbarvand%
 \IEEEcompsocitemizethanks{%
 \IEEEcompsocthanksitem S. Dehghan, T. Wu, Z. Li, and R. Jabbarvand are with the
 University of Illinois Urbana-Champaign, Urbana, IL, USA.\protect\\
 E-mail: \{samand2, tw50, zihanl19, reyhaneh\}@illinois.edu
 \IEEEcompsocthanksitem T. Sun is with Shanghai Jiao Tong University, Shanghai, China.\protect\\
-E-mail: seriousss@sjtu.edu.cn}% <-this % stops an unwanted space
-% \thanks{Manuscript received Month DD, YYYY; revised Month DD, YYYY.}
+E-mail: seriousss@sjtu.edu.cn}%
 }
 
-% Running headers: journal name on even pages, short author list and title on odd pages.
 \markboth{IEEE Transactions on Software Engineering,~Vol.~XX, No.~X, Month~2026}%
 {Dehghan \MakeLowercase{\textit{et al.}}: Scalable Repository-Level C-to-Rust Translation}
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-This paper presents \approach, which translates C repositories into idiomatic Rust. Program analysis plans the translation, and a large language model (LLM) translates one unit at a time. For compiler errors that persist, \approach generates or retrieves an in-context example for the error code (\emph{adaptive in-context learning}). With \emph{two-tier prompting}, an affordable general LLM translates each unit, and a reasoning LLM is called only for persistent errors. On $22$ C programs, all translated applications and test suites compile and run with no crashes other than assertion failures. With DeepSeek-V3 and DeepSeek-R1, the translations pass every assertion in $13$ programs, $89.0\%$ of assertions per program on average, and $87.0\%$ of all \num{1301516} assertions, given tests with average function/line coverage of $81.5\%$/$80.1\%$. Translation costs $\$1.63$ per program on average. We compared \approach with eight prior techniques, none of which compiles all subjects in this configuration. On shared subjects, \approach translations are safer than those of every baseline (fewer raw pointers, pointer arithmetic, and unsafe constructs), more idiomatic than all but one (fewer Rust linter warnings), and more readable on two of three metrics. With Claude Haiku 5.5, \approach is safer than the three neurosymbolic baselines at similar cost. Both \approach and the agentic ReCodeAgent compile all subjects, with mean assertion pass rates of $93.1\%$ and $88.0\%$, and \approach costs $77.6\%$ less and takes $78.9\%$ less time. ReCodeAgent records $20$--$24\%$ fewer raw pointer dereferences and unsafe type casts, and the two differ by at most $10\%$ on the other safety metrics.
+This paper presents \approach, which translates C repositories into idiomatic Rust. Program analysis plans the translation, and a large language model (LLM) translates one unit at a time. For compiler errors that persist, \approach generates or retrieves an in-context example for the error code (\emph{adaptive in-context learning}). With \emph{two-tier prompting}, an affordable general LLM translates each unit, and a reasoning LLM is called only for persistent errors. On $22$ C programs, all translated applications and test suites compile and run with no crashes other than assertion failures. With DeepSeek-V3 and DeepSeek-R1, the translations pass every assertion in $13$ programs, $89.0\%$ of assertions per program on average, and $87.0\%$ of all \num{1301516} assertions, given tests with average function/line coverage of $81.5\%$/$80.1\%$. Translation costs $\$1.63$ per program on average. We compared \approach with eight prior techniques, none of which compiles all subjects when the LLM-based baselines use DeepSeek-R1. On shared subjects, \approach translations are safer than those of every baseline (fewer raw pointers, pointer arithmetic, and unsafe constructs), more idiomatic than all but one (fewer Rust linter warnings), and more readable on two of three metrics. With Claude Haiku 5.5, \approach is safer than the three neurosymbolic baselines at similar cost. Both \approach and the agentic ReCodeAgent compile all subjects, with mean assertion pass rates of $93.1\%$ and $88.0\%$, and \approach costs $77.6\%$ less and takes $78.9\%$ less time. ReCodeAgent records $20$--$24\%$ fewer raw pointer dereferences and unsafe type casts, and the two differ by at most $10\%$ on the other safety metrics.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -37,7 +33,6 @@ C-to-Rust translation, code translation, large language models, program analysis
 
 \maketitle
 
-% Places the abstract and index terms below the title block, as in compsoc journals.
 \IEEEdisplaynontitleabstractindextext
 
 \IEEEpeerreviewmaketitle
@@ -52,24 +47,7 @@ C-to-Rust translation, code translation, large language models, program analysis
 \label{sec:data-availability}
 The artifacts of this paper are publicly available at \cite{website}. \TODO{replace with the new artifact link (update the \texttt{website} entry in refs.bib).}
 
-% Uncomment for the camera-ready version.
-% \ifCLASSOPTIONcompsoc
-%   \section*{Acknowledgments}
-% \else
-%   \section*{Acknowledgment}
-% \fi
-% The authors would like to thank ...
-
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
-
-% Author biographies are required for the final TSE version; uncomment and fill in.
-% \begin{IEEEbiographynophoto}{First Author}
-% Biography text here.
-% \end{IEEEbiographynophoto}
-%
-% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Figures/author1.jpg}}]{Second Author}
-% Biography text here.
-% \end{IEEEbiography}
 
 \end{document}

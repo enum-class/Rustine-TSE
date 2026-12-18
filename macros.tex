@@ -1,11 +1,9 @@
-%%%%%Package List%%%%%
-% IEEE Computer Society journals (incl. TSE) do not compress citation ranges.
 \ifCLASSOPTIONcompsoc
   \usepackage[nocompress]{cite}
 \else
   \usepackage[noadjust]{cite}
 \fi
-\usepackage{microtype}% Recommended, but optional, packages for figures and better typesetting
+\usepackage{microtype}%
 \let\Bbbk\relax
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{hyperref}
@@ -17,7 +15,7 @@
 \usepackage{wrapfig}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{multirow}
-\usepackage{booktabs} % For formal tables
+\usepackage{booktabs}
 \usepackage{comment}
 \usepackage{rotating}
 \usepackage{adjustbox}
@@ -29,9 +27,8 @@
 \usepackage{xfrac}
 \usepackage{stmaryrd}
 \usepackage{listings}
-% \lstset{escapeinside={<@}{@>}}
 \usepackage{color, colortbl}
-\usepackage{balance} % to balance the bibliography
+\usepackage{balance}
 \usepackage{lscape}
 \usepackage{xspace}
 \usepackage{framed}
@@ -42,9 +39,9 @@
 \usepackage[tikz]{bclogo}
 \usepackage[ruled,vlined,linesnumbered,noend]{algorithm2e}
 \SetKwInput{KwInput}{Input}
-\SetKwInput{KwInputs}{Inputs}                % Set the Input
-\SetKwInput{KwOutputs}{Outputs}              % set the Output
-\SetKwInput{KwOutput}{Output}              % set the Output
+\SetKwInput{KwInputs}{Inputs}
+\SetKwInput{KwOutputs}{Outputs}
+\SetKwInput{KwOutput}{Output}
 \usepackage{enumitem}
 \usepackage{makecell}
 \usepackage[many]{tcolorbox}
@@ -52,10 +49,9 @@
 \usepackage{capt-of}
 \usepackage{mathtools}
 \usepackage{amsthm}
-%\usepackage[para]{footmisc}
 \usepackage{minted}
 
-\crefformat{section}{\S#2#1#3} % see manual of cleveref, section 8.2.1
+\crefformat{section}{\S#2#1#3}
 \crefformat{subsection}{\S#2#1#3}
 \crefformat{subsubsection}{\S#2#1#3}
 
@@ -65,8 +61,7 @@
     l%
     <{\egroup}%
 }
-\newcommand*\rot{\multicolumn{1}{R{30}{1em}}}% no optional argument here, please!
-
+\newcommand*\rot{\multicolumn{1}{R{30}{1em}}}%
 
 \newcommand{\codefont}{\fontsize{6}{7}\selectfont}
 
@@ -87,8 +82,6 @@
     breaklines=false,
     breakatwhitespace=false,
     escapeinside={(*@}{@*)},
-    % tabsize=1,
-    % framexleftmargin=5pt,
     basewidth=0.5em
 }
 
@@ -96,16 +89,14 @@
 \sisetup{group-separator = {,}, group-minimum-digits = 4}
 \newcommand{\hlmath}[1]{%
   \begingroup
-  \setlength{\fboxsep}{1pt}% padding
+  \setlength{\fboxsep}{1pt}%
   \colorbox{yellow}{$\displaystyle #1$}%
   \endgroup
 }
 
-%%%%%Author Comments%%%%%
 \newcommand{\reyhan}[1]{\textcolor{magenta}{\textbf{Reyhan:} #1}}
 \newcommand{\saman}[1]{\textcolor{blue}{\textbf{Saman:} #1}}
 \newcommand{\tianran}[1]{\textcolor{purple}{\textbf{Tianran:} #1}}
-%%%%%Names%%%%%
 \newcommand{\approach}{\textsc{Rustine}\xspace}
 \newcommand{\llmv}{DeepSeek-V3\xspace}
 \newcommand{\llmr}{DeepSeek-R1\xspace}
@@ -125,7 +116,6 @@
 \newcommand{\ptrtrans}{PtrTrans\xspace}
 \newcommand{\evoc}{EvoC2Rust\xspace}
 
-%%%%%Placeholders to fill in (rendered in red)%%%%%
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
 \newcommand{\tbd}[1][??]{\textcolor{red}{#1}}
 \newcommand{\rerunTODO}{\TODO{update with results of the pipeline without C refactoring.}}
@@ -135,11 +125,11 @@
 \definecolor{pastelgreen}{HTML}{A8E6A1} 
 
 \newtcolorbox{boxK}{
-    sharpish corners, % better drop shadow
+    sharpish corners,
     boxrule = 0pt,
-    toprule = 4.5pt, % top rule weight
+    toprule = 4.5pt,
     enhanced,
-    fuzzy shadow = {0pt}{-2pt}{-0.5pt}{0.5pt}{black!35} % {xshift}{yshift}{offset}{step}{options} 
+    fuzzy shadow = {0pt}{-2pt}{-0.5pt}{0.5pt}{black!35}
 }
 
 \makeatletter
@@ -151,7 +141,7 @@
   \begin{btHighlight}[#1]\bgroup\aftergroup\bt@HL@endenv%
 }
 \def\bt@HL@endenv{%
-  \end{btHighlight}%   
+  \end{btHighlight}%
   \egroup
 }
 \newcommand{\bt@HL@box}[2][]{%
@@ -193,7 +183,6 @@ language=Java,
     breaklines=true,
     moredelim=**[is][\color{red}]{@}{@},
     moredelim=**[is][\bfseries]{`}{`}
-    % moredelim=[is][\small]{***}{***}
 }
 
 \lstdefinestyle{stylewithcommentPy}{
@@ -209,13 +198,7 @@ language=Python,
     moredelim=**[is][\color{red}]{@}{@},
     moredelim=**[is][\bfseries]{`}{`}
 }
-% \lstset{language=Java, frame=tlbr}
-% \lstset{breaklines=true}
 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% THEOREMS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -227,41 +210,5 @@ language=Python,
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-
-% Todonotes is useful during development; simply uncomment the next line
-%    and comment out the line below the next line to turn off comments
-%\usepackage[disable,textsize=tiny]{todonotes}
 \usepackage[textsize=tiny]{todonotes}
-% \usepackage{natbib}
 
-
-
-% \lstdefinelanguage{source}{%
-% 	language     = python,
-% 	breaklines = true,
-% firstnumber=0,numberfirstline=false,columns=fullflexible,numbers=left,backgroundcolor=\color{white},
-%     rulecolor=\color{black}, 
-%     breaklines=true,sensitive=true, numbersep=5pt, xleftmargin=.015\textwidth, label=test
-% }
-% \lstdefinestyle{customc}{
-% 	belowcaptionskip=1\baselineskip,
-% 	breaklines=false,
-% 	frame= single,
-% 	%numbers = left,
-% 	breaklines = true,
-% 	xleftmargin=\parindent,
-% 	language= Python,
-% 	showstringspaces=false,
-% 	basicstyle=\tiny\ttfamily,
-% 	keywordstyle=\bfseries\color{green!40!black},
-% 	commentstyle=\itshape\color{purple!40!black},
-% 	identifierstyle=\color{blue},
-% 	stringstyle=\color{codegreen},
-% 	backgroundcolor=\color{gray!4}
-%         moredelim=**[is][\color{red}]{@}{@},
-%         moredelim=**[is][\bfseries]{`}{`},
-% }
-
-% \DeclareCaptionFormat{listing}{#3}
-% \captionsetup[lstlisting]{format=listing}
-% \lstset{style=customc}

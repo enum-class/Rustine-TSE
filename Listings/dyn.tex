@@ -1,7 +1,6 @@
 \begin{minipage}{.98\columnwidth}
 \setminted{frame=lines,framesep=0.5mm,baselinestretch=0.42,
     fontsize=\footnotesize,breaklines,breakanywhere,linenos,numbersep=2pt}%
-% --- C Source ---
 \begin{minted}[highlightlines={3}]{c}
          -- buffer Source Code in C --
 v->capacity *= 2;
@@ -9,7 +8,6 @@ uint64_t *p = realloc(v->p, v->capacity * sizeof(uint64_t));
 v->p = p;
 \end{minted}
 \vspace{-8pt}
-% --- Rustine ---
 \begin{minted}[highlightlines={2,5}]{rust}
               -- Rustine Translation --
 v.capacity *= 2;
@@ -21,7 +19,6 @@ let old_ptr = match &v.p {
 let ptr = unsafe{std::alloc::realloc(old_ptr as *mut u8, layout, v.capacity * std::mem::size_of::<u64>()) as *mut u64};
 \end{minted}
 \vspace{-8pt}
-% --- Rustine Debugging ---
 \begin{minted}[highlightlines={4}]{rust}
               -- Rustine Debugging --
 v.capacity *= 2;
