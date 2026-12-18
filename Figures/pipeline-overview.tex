@@ -66,10 +66,10 @@
   \node[sbox, fill=#1, text width=#4, minimum height=0.52cm] (#2) at #3
     {{\rmfamily\bfseries\normalsize #5}};}
 
-\fill[panel, panelGrey]   (0.0,0) rectangle (5.0,7.0);
-\fill[panel, panelPink]   (6.0,0) rectangle (11.5,7.0);
-\fill[panel, panelBlue]   (12.5,0) rectangle (19.3,7.0);
-\fill[panel, panelYellow] (20.3,0) rectangle (25.9,7.0);
+\fill[panel, panelGrey]   (0.0,0) rectangle (5.0,6.2);
+\fill[panel, panelPink]   (6.0,0) rectangle (11.5,6.2);
+\fill[panel, panelBlue]   (12.5,0) rectangle (19.3,6.2);
+\fill[panel, panelYellow] (20.3,0) rectangle (25.9,6.2);
 
 \node[plabel] at (2.5,0.45)   {Code Normalization};
 \node[plabel] at (8.75,0.45)  {Dependence Analysis};
@@ -81,66 +81,66 @@
 \node[stagelab] at (15.9,-0.45) {Stage 3};
 \node[stagelab] at (23.1,-0.45) {Stage 4};
 
-\node[big] at (5.5,3.5)  {};
-\node[big] at (12.0,3.5) {};
-\node[big] at (19.8,3.5) {};
-\node[big] at (26.4,3.5) {};
+\node[big] at (5.5,3.1)  {};
+\node[big] at (12.0,3.1) {};
+\node[big] at (19.8,3.1) {};
+\node[big] at (26.4,3.1) {};
 
-\stepbox[accGrey]{pre}{(2.5,5.85)}{3.7cm}{C Preprocessor}{headers \textbullet\ macros \textbullet\ \#ifdef}
-\stepbox{brk}{(2.5,4.35)}{3.7cm}{Function Breakdown}{units $>\theta_f$ $\rightarrow$ \texttt{void} helpers}
+\stepbox[accGrey]{pre}{(2.5,5.4)}{3.7cm}{C Preprocessor}{headers \textbullet\ macros \textbullet\ \#ifdef}
+\stepbox{brk}{(2.5,4.0)}{3.7cm}{Function Breakdown}{units $>\theta_f$ $\rightarrow$ \texttt{void} helpers}
 \draw[flow] (pre.south) -- (brk.north);
-\node[unit, minimum width=1.1cm] (uf) at (2.5,2.85) {f};
-\node[unit, minimum width=0.75cm] (h1) at (1.75,1.85) {h\textsubscript{1}};
-\node[unit, minimum width=0.75cm] (h2) at (2.5,1.85)  {h\textsubscript{2}};
-\node[unit, minimum width=0.75cm] (h3) at (3.25,1.85) {h\textsubscript{3}};
+\node[unit, minimum width=1.1cm] (uf) at (2.5,2.6) {f};
+\node[unit, minimum width=0.75cm] (h1) at (1.75,1.75) {h\textsubscript{1}};
+\node[unit, minimum width=0.75cm] (h2) at (2.5,1.75)  {h\textsubscript{2}};
+\node[unit, minimum width=0.75cm] (h3) at (3.25,1.75) {h\textsubscript{3}};
 \draw[thinflow] (uf.south) -- (h2.north);
 \draw[thinflow] (uf.south west) -- (h1.north);
 \draw[thinflow] (uf.south east) -- (h3.north);
 \draw[flow] (brk.south) -- (uf.north);
-\node[note] at (2.5,1.25) {translation units};
+\node[note] at (2.5,1.15) {translation units};
 
-\stepbox[accPink]{dg}{(8.75,5.85)}{4.4cm}{Dependence Graph}{fns \textbullet\ structs \textbullet\ globals \textbullet\ types}
-\stepbox{ord}{(8.75,4.3)}{4.4cm}{Translation Order}{SCCs $\rightarrow$ super units \textbullet\ reverse topo.}
-\node[plus] at (8.75,3.62) {$+$};
-\stepbox{skel}{(8.75,2.95)}{4.4cm}{Rust Skeleton}{\texttt{src/*.rs} \textbullet\ \texttt{globals.rs} \textbullet\ \texttt{todo!()}}
-\node[plus] at (8.75,2.27) {$+$};
-\stepbox{api}{(8.75,1.6)}{4.4cm}{API Context}{man pages \textbullet\ wrapper crates \textbullet\ FFI}
+\stepbox[accPink]{dg}{(8.75,5.45)}{4.4cm}{Dependence Graph}{fns \textbullet\ structs \textbullet\ globals \textbullet\ types}
+\stepbox{ord}{(8.75,4.06)}{4.4cm}{Translation Order}{SCCs $\rightarrow$ super units \textbullet\ reverse topo.}
+\node[plus] at (8.75,3.42) {$+$};
+\stepbox{skel}{(8.75,2.78)}{4.4cm}{Rust Skeleton}{\texttt{src/*.rs} \textbullet\ \texttt{globals.rs} \textbullet\ \texttt{todo!()}}
+\node[plus] at (8.75,2.14) {$+$};
+\stepbox{api}{(8.75,1.5)}{4.4cm}{API Context}{man pages \textbullet\ wrapper crates \textbullet\ FFI}
 \begin{scope}[on background layer]
-  \draw[group] (6.35,1.05) rectangle (11.15,4.92);
+  \draw[group] (6.35,0.95) rectangle (11.15,4.66);
 \end{scope}
-\draw[flow] (dg.south) -- (8.75,4.92);
+\draw[flow] (dg.south) -- (8.75,4.66);
 
-\onebox{cu}{(14.75,6.2)}{3.5cm}{C Unit + Context}
-\node[plus] at (14.75,5.75) {$+$};
-\onebox[accBlue]{icl}{(14.75,5.3)}{3.5cm}{ICL Example}
+\onebox{cu}{(14.75,5.4)}{3.5cm}{C Unit + Context}
+\node[plus] at (14.75,4.95) {$+$};
+\onebox[accBlue]{icl}{(14.75,4.5)}{3.5cm}{ICL Example}
 \begin{scope}[on background layer]
-  \draw[group] (12.85,4.9) rectangle (16.65,6.62);
+  \draw[group] (12.85,4.1) rectangle (16.65,5.82);
 \end{scope}
 
-\stepbox{gen}{(14.75,3.95)}{3.5cm}{\faRobot\ General LLM}{DeepSeek-V3 \textbullet\ $\le A_{base}$ tries}
-\stepbox[accBlue]{rsn}{(14.75,2.3)}{3.5cm}{\faBrain\ Reasoning LLM}{DeepSeek-R1 \textbullet\ $\le A_{reason}$ tries}
-\draw[flow] (14.75,4.9) -- (gen.north);
+\stepbox{gen}{(14.75,3.3)}{3.5cm}{\faRobot\ General LLM}{DeepSeek-V3 \textbullet\ $\le A_{base}$ tries}
+\stepbox[accBlue]{rsn}{(14.75,1.88)}{3.5cm}{\faBrain\ Reasoning LLM}{DeepSeek-R1 \textbullet\ $\le A_{reason}$ tries}
+\draw[flow] (14.75,4.1) -- (gen.north);
 \draw[flow] (gen.south) -- node[right, note, xshift=1pt] {persistent errors} (rsn.north);
-\node[note, align=center] at (14.75,1.42) {repeat until compilable or $A_{max}$};
+\node[note, align=center] at (14.75,1.12) {repeat until compilable or $A_{max}$};
 
-\node[sbox, fill=white, text width=1.35cm, minimum height=0.82cm] (rc) at (18.1,3.15)
+\node[sbox, fill=white, text width=1.35cm, minimum height=0.82cm] (rc) at (18.1,2.6)
    {{\rmfamily\bfseries\normalsize \faCog\ rustc}\\[-1.5pt]{\sffamily\scriptsize\color{subInk}compile}};
 \draw[thinflow] (gen.east) -| ($(rc.north)+(-0.3,0)$);
 \draw[thinflow] (rsn.east) -| ($(rc.south)+(-0.3,0)$);
-\draw[thinflow, draw=failRed!85] ($(rc.north)+(0.3,0)$) |- node[pos=0.75, above, note, text=failRed!85] {errors} (16.65,5.75);
-\node[note, text=passGreen, anchor=north] at (18.25,2.2) {\faCheck\ compiles};
+\draw[thinflow, draw=failRed!85] ($(rc.north)+(0.3,0)$) |- node[pos=0.75, above, note, text=failRed!85] {errors} (16.65,4.95);
+\node[note, text=passGreen, anchor=north] at (18.25,1.78) {\faCheck\ compiles};
 
-\stepbox{ref}{(22.65,6.0)}{3.3cm}{Rust Refactoring}{fix residual safety issues}
-\stepbox[accYellow]{run}{(22.65,4.6)}{3.3cm}{Run Tests}{assertion-count check}
-\stepbox{iso}{(22.65,3.2)}{3.3cm}{Isolate \& Localize}{one assertion \textbullet\ stack trace}
-\stepbox[accYellow]{fix}{(22.65,1.8)}{3.3cm}{Re-translate Culprit}{\faBrain\ reasoning LLM}
+\stepbox{ref}{(22.65,5.45)}{3.3cm}{Rust Refactoring}{fix residual safety issues}
+\stepbox[accYellow]{run}{(22.65,4.15)}{3.3cm}{Run Tests}{assertion-count check}
+\stepbox{iso}{(22.65,2.85)}{3.3cm}{Isolate \& Localize}{one assertion \textbullet\ stack trace}
+\stepbox[accYellow]{fix}{(22.65,1.55)}{3.3cm}{Re-translate Culprit}{\faBrain\ reasoning LLM}
 \draw[flow] (ref.south) -- (run.north);
 \draw[flow, draw=failRed!85] (run.south) -- node[right, note, text=failRed!85] {fail} (iso.north);
 \draw[flow] (iso.south) -- (fix.north);
 \draw[thinflow] (fix.west) -- ++(-0.4,0) |- node[pos=0.25, sloped, below, note] {re-run} (run.west);
-\node[note, text=passGreen, anchor=south] at (26.4,3.85) {\faCheck\ pass};
+\node[note, text=passGreen, anchor=south] at (26.4,3.45) {\faCheck\ pass};
 
-\begin{scope}[shift={(27.9,3.5)}]
+\begin{scope}[shift={(27.9,3.1)}]
   \foreach \a in {0,22.5,...,359} {
     \fill[rustOrange, rotate=\a] (-0.11,0.6) rectangle (0.11,0.8);
   }
@@ -151,7 +151,7 @@
 \end{scope}
 
 \node[fill=codeBg, inner sep=5pt, anchor=north, align=left,
-      font=\ttfamily\footnotesize, text=ink] (code) at (2.5,10.85) {%
+      font=\ttfamily\footnotesize, text=ink] (code) at (2.5,10.05) {%
 \lno{1}\kw{\#include}~\textcolor{strc}{"buf.h"}\\
 \lno{2}\kw{\#define}~MAX~64\\
 \lno{3}\kw{int}~sum(\kw{const}~\kw{int}~*a,~\kw{int}~n)~\{\\
@@ -159,12 +159,12 @@
 \lno{5}~~\kw{while}~(n-{}-)~s~+=~*a++;\\
 \lno{6}~~\kw{return}~s;\\
 \lno{7}\}};
-\node[alabel] (clab) at (2.5,7.55) {C Repository};
+\node[alabel] (clab) at (2.5,6.75) {C Repository};
 \node[regular polygon, regular polygon sides=6, fill=cBlue, minimum size=0.75cm, inner sep=0pt,
       font=\sffamily\bfseries\normalsize, text=white] at ($(clab.west)+(-0.4,0)$) {C};
 \draw[flow] (clab.south) -- (pre.north);
 
-\begin{scope}[shift={(8.75,9.45)},
+\begin{scope}[shift={(8.75,8.65)},
    n/.style={draw=slate, line width=0.7pt, rounded corners=4pt, minimum width=0.62cm, minimum height=0.3cm, inner sep=0pt},
    e/.style={-{Stealth[length=3.5pt,width=3pt]}, line width=0.7pt, draw=ink},
    lg/.style={font=\sffamily\scriptsize, text=subInk, anchor=west}]
@@ -197,10 +197,10 @@
   \node[n, fill=nTy, minimum width=0.32cm, minimum height=0.2cm] at (1.35,1.05) {};
   \node[lg] at (1.55,1.05) {type};
 \end{scope}
-\node[alabel] (dglab) at (8.75,7.75) {Dependence Graph};
+\node[alabel] (dglab) at (8.75,6.95) {Dependence Graph};
 \draw[flow] (dglab.south) -- (dg.north);
 
-\begin{scope}[shift={(15.45,9.45)}]
+\begin{scope}[shift={(15.45,8.65)}]
   \foreach \i/\code in {2/E0308, 1/E0502, 0/E0499} {
     \begin{scope}[shift={(0.28*\i,0.24*\i)}]
       \draw[fill=white, draw=slate, line width=0.7pt, rounded corners=2pt] (-1.25,-0.85) rectangle (1.25,0.75);
@@ -214,12 +214,12 @@
   \fill[ink!25] (-1.1,-0.63) rectangle (0.95,-0.71);
   \node[text=slate, font=\Large] at (-1.85,-0.15) {\faSearch};
 \end{scope}
-\node[alabel] (icllab) at (15.75,7.75) {Adaptive ICL Pool};
-\node[note] at (15.75,7.35) {retrieve by error code \& similarity};
-\draw[flow] (14.75,7.15) -- (cu.north);
-\draw[thinflow, dashed, draw=slate!70] ([yshift=-0.2cm]rsn.west) -| (12.68,9.3) -- node[above, note, pos=0.4] {generate} (13.25,9.3);
+\node[alabel] (icllab) at (15.75,6.95) {Adaptive ICL Pool};
+\node[note] at (15.75,6.55) {retrieve by error code \& similarity};
+\draw[flow] (14.75,6.35) -- (cu.north);
+\draw[thinflow, dashed, draw=slate!70] ([yshift=-0.2cm]rsn.west) -| (12.68,8.5) -- node[above, note, pos=0.4] {generate} (13.25,8.5);
 
-\begin{scope}[shift={(23.1,9.5)}]
+\begin{scope}[shift={(23.1,8.7)}]
   \draw[fill=white, draw=slate, line width=0.7pt, rounded corners=2pt] (-1.75,-0.95) rectangle (1.75,0.95);
   \fill[accYellow] ([xshift=0.7pt,yshift=-0.7pt]-1.75,0.95) rectangle ([xshift=-0.7pt]1.75,0.6);
   \node[font=\sffamily\bfseries\footnotesize, text=ink, anchor=west] at (-1.68,0.775) {\faVial\ tests (C $\rightarrow$ Rust)};
@@ -227,8 +227,8 @@
   \node[font=\ttfamily\scriptsize, text=ink, anchor=west] at (-1.65,-0.15) {\kw{assert}(sum(a,0)~==~0);};
   \node[font=\ttfamily\scriptsize, text=ink, anchor=west] at (-1.65,-0.55) {\kw{assert}(sum(b,2)~==~9);};
 \end{scope}
-\node[alabel] (tlab) at (23.1,7.75) {Test Suite};
-\draw[flow] (24.85,9.3) -- (25.45,9.3) -- (25.45,4.6) -- (run.east);
+\node[alabel] (tlab) at (23.1,6.95) {Test Suite};
+\draw[flow] (24.85,8.5) -- (25.45,8.5) -- (25.45,4.15) -- (run.east);
 
 \end{tikzpicture}
 \end{document}
