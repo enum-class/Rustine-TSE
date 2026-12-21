@@ -7,8 +7,10 @@ Existing approaches~\cite{nitin2025c2saferrust,zhang2023ownership,shetty2024syzy
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{Figures/pipeline-overview.pdf}
+    \vspace{-12pt}
     \caption{Overview of \approach}
     \label{fig:overview}
+    \vspace{-12pt}
 \end{figure*}
 
 \textbf{Cost-Idiomaticity Tradeoff.} Transpilers~\cite{ctorust,Emre2021TranslatingSaferRust} incur no model inference fees, but generate non-idiomatic code that heavily relies on unsafe blocks~\cite{pan2024lost}. LLM-based techniques, whether neurosymbolic or agentic, are more likely to generate idiomatic code because a model writes the Rust code, from the C source or by refining transpiler output~\cite{nitin2025c2saferrust}. Existing techniques rely on commercial frontier models, which are prohibitively expensive at the scale of real-world repositories. For example, Shetty et al.~\cite{shetty2024syzygy} reported spending about $\$\num{2500}$ to translate \emph{zopfli} (\num{2937} lines) with \syzygy. 
@@ -23,10 +25,10 @@ We evaluated \approach on $22$ C repositories: $21$ from the benchmarks of prior
 
 We compared \approach with eight prior techniques: three transpilation-based, four neurosymbolic, and one agentic. With the LLM-based baselines running on \llmr, none of them compiles all subjects. On the subjects both translated, \approach translations are \emph{safer} than those of every baseline (fewer raw pointers, pointer arithmetic, and unsafe constructs) and \emph{more idiomatic} than those of all baselines except \ptrtrans (fewer \texttt{\small{Clippy}}~\cite{clippy} warnings per KLoC of C code). They are also \emph{more readable} on two of three readability metrics, although their median cognitive complexity is higher than that of every baseline.
 
-We repeated the comparison with \haiku at low reasoning effort for \approach and the four LLM-based baselines that we could run with \haiku (\S\ref{subsec:rq-llm}). \approach passes every assertion in $15$ subjects and is safer than the three neurosymbolic baselines at similar cost. The agentic \recode also compiles all subjects and passes every assertion in $14$. \approach passes at least as many assertions as \recode on every subject, with mean pass rates of $93.1\%$ and $88.0\%$, and costs $77.6\%$ less per subject on average. \recode produces $20$--$24\%$ fewer raw pointer dereferences and unsafe type casts, and the two differ by at most $10\%$ on the other safety metrics.
+We repeated the comparison with \haiku at low reasoning effort for \approach and the four LLM-based baselines. \approach passes every assertion in $15$ subjects and is safer than the three neurosymbolic baselines at similar cost. The agentic \recode also compiles all subjects and passes every assertion in $14$. \approach passes at least as many assertions as \recode on every subject, with mean pass rates of $93.1\%$ and $88.0\%$, and costs $77.6\%$ less per subject on average. \recode produces $20$--$24\%$ fewer raw pointer dereferences and unsafe type casts, and the two differ by at most $10\%$ on the other safety metrics.
 
 This paper makes the following contributions:
-\begin{itemize}
+\begin{itemize}[leftmargin=*]
     \item \approach, a C-to-Rust translator that computes the translation order, project skeleton, and prompt context with program analysis, so that the LLM translates and repairs one unit at a time. Its two-tier prompting calls the reasoning model only for persistent errors. In our evaluation, the general model compiled $86.41\%$ of the translation units within its first eight attempts (\S\ref{subsec:rq-ablation}).
     \item Adaptive ICL, which generates or retrieves an in-context example for each persistent Rust compiler error, indexed by its error code. On the $14$ subjects that contain pointer arithmetic in C and compile under both ablations, removing these examples roughly doubles the unsafe constructs in the translations (\S\ref{subsec:rq-ablation}).
     \item An evaluation that adds pointer arithmetic and three readability metrics to the usual safety counts and reports the coverage of the test suites used for validation (\S\ref{sec:evaluation}).
