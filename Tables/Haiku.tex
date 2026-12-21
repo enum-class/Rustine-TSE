@@ -1,19 +1,19 @@
 \centering
 \setlength{\tabcolsep}{2.5pt}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lccccccccccc@{}}
+\begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
- & \multicolumn{3}{c}{\textbf{Compilation \& Tests}} & \multicolumn{6}{c}{\textbf{Safety vs. \approach{} ($\downarrow$)}} & \multicolumn{2}{c}{\textbf{Avg. per Subject}} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-10} \cmidrule(l){11-12}
-\textbf{Technique} & \begin{tabular}[c]{@{}c@{}}App/\\Tests\end{tabular} & \begin{tabular}[c]{@{}c@{}}100\%\\Passed\end{tabular} & \begin{tabular}[c]{@{}c@{}}Mean \%\\Passed $\uparrow$\end{tabular} & \begin{tabular}[c]{@{}c@{}}Ptr.\\Arith.\end{tabular} & \begin{tabular}[c]{@{}c@{}}Ptr.\\Decl.\end{tabular} & \begin{tabular}[c]{@{}c@{}}Ptr.\\Deref.\end{tabular} & \begin{tabular}[c]{@{}c@{}}Unsafe\\Lines\end{tabular} & \begin{tabular}[c]{@{}c@{}}Unsafe\\Casts\end{tabular} & \begin{tabular}[c]{@{}c@{}}Unsafe\\Calls\end{tabular} & Cost & Time \\
+ & \multicolumn{2}{c}{\textbf{Compilation ($\uparrow$)}} & \multicolumn{2}{c}{\textbf{Validation ($\uparrow$)}} & \multicolumn{6}{c}{\textbf{Safety vs. \approach{} ($\downarrow$)}} & \multicolumn{2}{c}{\textbf{Avg. per Subject}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-11} \cmidrule(l){12-13}
+\textbf{Technique} & App & Tests & \begin{tabular}[c]{@{}c@{}}Fully\\Passed\end{tabular} & \begin{tabular}[c]{@{}c@{}}Mean \%\\Passed\end{tabular} & \begin{tabular}[c]{@{}c@{}}Ptr.\\Arith.\end{tabular} & \begin{tabular}[c]{@{}c@{}}Ptr.\\Decl.\end{tabular} & \begin{tabular}[c]{@{}c@{}}Ptr.\\Deref.\end{tabular} & \begin{tabular}[c]{@{}c@{}}Unsafe\\Lines\end{tabular} & \begin{tabular}[c]{@{}c@{}}Unsafe\\Casts\end{tabular} & \begin{tabular}[c]{@{}c@{}}Unsafe\\Calls\end{tabular} & Cost & Time \\
 \midrule
-\textbf{\approach} & 22/22 & 15 & 93.1 & -- & -- & -- & -- & -- & -- & \$1.34 & 12 min \\
+\textbf{\approach} & 22 & 22 & 15 & 93.1 & -- & -- & -- & -- & -- & -- & \$1.34 & 12 min \\
 \midrule
-\saferrust & 21/19 & 13 & 64.9 & +1{,}875\% & +1{,}632\% & +5{,}155\% & +1{,}622\% & +3{,}342\% & +1{,}463\% & \$1.43 & 13 min \\
-\ptrtrans & 21/21 & 12 & 73.7 & +41\% & +26\% & +37\% & +37\% & +27\% & +28\% & \$1.36 & 17 min \\
-\evoc & 18/18 & 6 & 33.5 & +38\% & +39\% & +54\% & +33\% & +23\% & +14\% & \$1.37 & 14 min \\
+\saferrust & 21 & 19 & 13 & 64.9 & +1{,}875\% & +1{,}632\% & +5{,}155\% & +1{,}622\% & +3{,}342\% & +1{,}463\% & \$1.43 & 13 min \\
+\ptrtrans & 21 & 21 & 12 & 73.7 & +41\% & +26\% & +37\% & +37\% & +27\% & +28\% & \$1.36 & 17 min \\
+\evoc & 18 & 18 & 6 & 33.5 & +38\% & +39\% & +54\% & +33\% & +23\% & +14\% & \$1.37 & 14 min \\
 \midrule
-\recode & 22/22 & 14 & 88.0 & $-$1\% & 0\% & $-$24\% & +10\% & $-$20\% & $-$4\% & \$5.97 & 57 min \\
+\recode & 22 & 22 & 14 & 88.0 & $-$1\% & 0\% & $-$24\% & +10\% & $-$20\% & $-$4\% & \$5.97 & 57 min \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
