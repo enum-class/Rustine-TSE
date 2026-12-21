@@ -1,4 +1,4 @@
-\subsection{RQ7. Model Sensitivity and Translation Trade-offs}
+\subsection{RQ7. Impact of Model Choice}
 \label{subsec:rq-llm}
 
 \begin{table*}[t]
@@ -25,4 +25,4 @@ Assertion pass rate rises on five of the subjects. Most of the gain comes from \
 
 The difference in cost and runtime is consistent with how the two approaches divide the work between program analysis and the LLM. \recode is a language-agnostic multi-agent workflow in which LLM agents plan, translate, and validate a repository through iterative tool interactions~\cite{ibrahimzada2026recodeagent}. \approach specializes in C-to-Rust translation and makes the planning decisions with program analysis before calling the LLM. The dependence graph fixes the translation order, project skeleton, and prompt context, and adaptive ICL handles persistent compiler errors in \approach. The LLM therefore only translates and repairs individual units, within a fixed budget of $A_{max}$ attempts per unit.
 
-The approaches also differ in how much they depend on the model. \approach compiled all $22$ subjects under both configurations, whereas \recode compiled all of them with \haiku and could not translate any with \llmr. The failure of \recode with \llmr mostly come from its tool interactions as well as from the capability of the model.
+The approaches also differ in how much they depend on the model. \approach compiled all subjects under both configurations, whereas \recode compiled all of them with \haiku and could not translate any with \llmr. The failure of \recode with \llmr mostly come from its tool interactions as well as from the capability of the model.
