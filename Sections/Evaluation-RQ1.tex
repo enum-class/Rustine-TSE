@@ -33,10 +33,10 @@ valid
 known bounds. To avoid complex lifetime tracking and unsafe transmutes that could violate aliasing, the LLM
 computes the pointer to the start of the target string with \texttt{\small{.add(soname\_buf\_offset)}} and constructs a \texttt{\small{CStr}} directly from that address.
 
-\textbf{Transpiler-based techniques and \saferrust move the existing pointer arithmetic to translation, and also drastically inflate their usage} as they convert array subscript accesses (\texttt{\small{[]}}) to explicit pointer arithmetic, even in cases where the original C code was clean.
+\textbf{Transpiler-based techniques and \saferrust move the existing pointer arithmetic to translation and also drastically inflate its usage} as they convert array subscript accesses (\texttt{\small{[]}}) to explicit pointer arithmetic, even when the original C code was clean.
 The translations of the other LLM-based baselines also contain more pointer arithmetic than those of \approach. On the subjects both translated, \ptrtrans translations contain $355$ instances, compared to $224$ in \approach, and \evoc translations contain $257$, compared to $207$.
 
-\approach generates \textbf{considerably fewer unsafe constructs compared to transpiler-based approaches and \saferrust}. Compared to the other LLM-based baselines, the number of unsafe $\langle$lines, type casts, calls$\rangle$ in \approach is also lower: $\langle 2793, 284, 1403 \rangle$ versus $\langle 3183, 372, 1643 \rangle$ for \ptrtrans on the $21$ subjects both translated, and $\langle 2669, 258, 1348 \rangle$ versus $\langle 2874, 302, 1452 \rangle$ for \evoc on the $18$ subjects both translated.
+\approach generates \textbf{notably fewer unsafe constructs than transpiler-based approaches and \saferrust}. Compared to the other LLM-based baselines, the number of unsafe $\langle$lines, type casts, calls$\rangle$ in \approach is also lower: $\langle 2793, 284, 1403 \rangle$ versus $\langle 3183, 372, 1643 \rangle$ for \ptrtrans on the $21$ subjects both translated, and $\langle 2669, 258, 1348 \rangle$ versus $\langle 2874, 302, 1452 \rangle$ for \evoc on the $18$ subjects both translated.
 
 \begin{figure*}[t]
     \centering
