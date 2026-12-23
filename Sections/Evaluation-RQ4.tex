@@ -5,14 +5,17 @@
 
 When C programs resize a buffer, translations must preserve the validity of references to its contents.
 In complex cases,  
-translations may keep using pointers after reallocation or fail to update references to the moved data.
-The code below is an example,
-where the C code uses \texttt{\small{realloc}} to double the capacity of a growing buffer. The \approach translation follows the same pattern but builds the \texttt{\small{Layout}} for \texttt{\small{std::alloc::realloc}} after doubling \texttt{\small{capacity}}, whereas \texttt{\small{realloc}} requires the layout of the existing allocation. It also reallocates a clone of the boxed buffer, not the buffer stored in \texttt{\small{v.p}}.
-\approach's automated debugging replaces the raw pointers and \texttt{\small{realloc}} with a \texttt{\small{Vec<T>}} in the struct layout, which removes the manual memory management. Its \texttt{\small{resize}} call sets the vector's length to the new capacity and fills the new slots with zeros, which C's \texttt{\small{realloc}} leaves uninitialized.
+translations may keep using pointers after reallocation or fail to update references to the moved data. The code below is an example
+where the C code uses \texttt{\small{realloc}} to double the capacity of a growing buffer. 
 
 \vspace{4pt}
 \input{Listings/dyn}
 \vspace{4pt}
+
+The \approach translation follows the same pattern but builds the \texttt{\small{Layout}} for \texttt{\small{std::alloc::realloc}} after doubling \texttt{\small{capacity}}, whereas \texttt{\small{realloc}} requires the layout of the existing allocation. It also reallocates a clone of the boxed buffer, not the buffer stored in \texttt{\small{v.p}}.
+\approach's automated debugging replaces the raw pointers and \texttt{\small{realloc}} with a \texttt{\small{Vec<T>}} in the struct layout, which removes the manual memory management. Its \texttt{\small{resize}} call sets the vector's length to the new capacity and fills the new slots with zeros, which C's \texttt{\small{realloc}} leaves uninitialized.
+
+
 
 \begin{figure}[t]
   \centering
