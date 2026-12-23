@@ -204,7 +204,7 @@ doi = {10.1002/0470011815.b2a15150}
 
 @article{nitin2025c2saferrust,
   title={{C2SaferRust}: Transforming {C} Projects into Safer {Rust} with {NeuroSymbolic} Techniques},
-  author={Nitin, Vikram and Krishna, Rahul and Valle, Luiz Lemos do and Ray, Baishakhi},
+  author={Nitin, Vikram and Krishna, Rahul and {do Valle}, Luiz Lemos and Ray, Baishakhi},
   journal={arXiv preprint arXiv:2501.14257},
   year={2025}
 }
@@ -245,7 +245,7 @@ doi = {10.1002/0470011815.b2a15150}
 @inproceedings{campbell2018cognitive,
   title={Cognitive complexity: An overview and evaluation},
   author={Campbell, G Ann},
-  booktitle={Proceedings of the 2018 international conference on technical debt},
+  booktitle={Proceedings of the 2018 International Conference on Technical Debt},
   pages={57--58},
   year={2018}
 }
@@ -253,7 +253,8 @@ doi = {10.1002/0470011815.b2a15150}
 @article{curtis1979measuring,
   title={Measuring the psychological complexity of software maintenance tasks with the {Halstead} and {McCabe} metrics},
   author={Curtis, Bill and Sheppard, Sylvia B. and Milliman, Phil and Borst, MA and Love, Tom},
-  journal={IEEE Transactions on software engineering},
+  journal={IEEE Transactions on Software Engineering},
+  volume={SE-5},
   number={2},
   pages={96--104},
   year={1979},
@@ -716,7 +717,7 @@ series = {NeurIPS'18}
 @article{brown2020language,
   title={Language models are few-shot learners},
   author={Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and Kaplan, Jared D and Dhariwal, Prafulla and Neelakantan, Arvind and Shyam, Pranav and Sastry, Girish and Askell, Amanda and others},
-  journal={Advances in neural information processing systems},
+  journal={Advances in Neural Information Processing Systems},
   volume={33},
   pages={1877--1901},
   year={2020}
@@ -729,7 +730,7 @@ series = {NeurIPS'18}
   url          = {https://man7.org/linux/man-pages/},
   urldate      = {2025-11-13},
   organization = {man7.org},
-  note         = {Comprehensive collection of Linux manual pages, maintained by Michael Kerrisk and contributors}
+  note         = {{C}omprehensive collection of Linux manual pages, maintained by Michael Kerrisk and contributors}
 }
 
 @inproceedings{wu-etal-2023-self,
@@ -778,7 +779,7 @@ series = {NeurIPS'18}
                Wang, Peiyi and Zhu, Qihao and Xu, Runxin and Zhang, Ruoyu and
                Ma, Shirong and Bi, Xiao and Zhang, Xiaokang and Yu, Xingkai and
                Wu, Yu and Wu, Z. F. and Gou, Zhibin and Shao, Zhihong and
-               Li, Zhuoshu and Gao, Ziyi and {others}},
+               Li, Zhuoshu and Gao, Ziyi and others},
   title     = {{DeepSeek-R1} incentivizes reasoning in {LLMs} through reinforcement learning},
   journal   = {Nature},
   year      = {2025},
@@ -825,7 +826,7 @@ series = {NeurIPS'18}
 @article{tarjan1972depth,
   title={Depth-first search and linear graph algorithms},
   author={Tarjan, Robert},
-  journal={SIAM journal on computing},
+  journal={SIAM Journal on Computing},
   volume={1},
   number={2},
   pages={146--160},
@@ -940,7 +941,7 @@ url = {https://doi.org/10.1145/3735544.3735582},
 doi = {10.1145/3735544.3735582},
 abstract = {Translating legacy C codebases to Rust is crucial for improving memory safety, yet automating this process remains challenging for real-world projects. In this paper, we document key technical challenges we encountered in manually translating the Gzip GNU package using state-of-the-art LLMs (e.g., the OpenAI o1 model). To address the incompatibility between C and Rust type systems, we propose an optimized method aimed at providing the appropriate context and prompts to ensure correct variable types at declaration stage. We extract essential code semantics by generating data flow graphs (DFG). For global variables that may induce multiple borrowing, we prompt LLM to generate enums, and for pointer variables (scalar pointers, array pointers and pointer arithmetic), we prompt LLM to map them to correct Rust types. By leveraging DFG context information and prompts with clear instructions, our approach enables o1 to achieve more accurate type translation compared to direct translation. Our results are publicly available and demonstrate the effectiveness of our approach in improving type migration.},
 booktitle = {Proceedings of the 14th ACM SIGPLAN International Workshop on the State Of the Art in Program Analysis},
-pages = {8–14},
+pages = {8--14},
 numpages = {7},
 keywords = {Code translation, Data flow graph, Large language model, Type migration},
 location = {Seoul, Republic of Korea},
@@ -1024,7 +1025,7 @@ doi = {10.1145/3737696},
 abstract = {Legacy system programs developed in C have suffered from prevalent memory bugs. Migrating these systems to Rust is a promising way to enhance reliability, thanks to Rust’s strong safety guarantee. Due to the high cost of manual migration, automatic C-to-Rust translators are essential for enabling the migration of real-world systems. However, existing translators generate unsatisfactory code by relying on language features whose safety is not validated by the compiler and code patterns considered unidiomatic by Rust developers. To improve the quality of automatic translation, static analysis and code transformation can be employed to replace unsafe features and unidiomatic patterns with safe and idiomatic alternatives. This article discusses the research community’s efforts to address scalar pointers, locks, unions with tags, and output parameters, and introduces remaining unsafe features and unidiomatic patterns that future work should tackle. Furthermore, we explore the potential of using large language models for C-to-Rust translation.Automatic C-to-Rust translation tools are helpful, but they produce unsafe and unidiomatic code. What can be done to address these issues?},
 journal = {Commun. ACM},
 month = oct,
-pages = {58–65},
+pages = {58--65},
 numpages = {8}
 }
 
@@ -1039,7 +1040,7 @@ url = {https://doi.org/10.1145/3691620.3694985},
 doi = {10.1145/3691620.3694985},
 abstract = {Automatic C-to-Rust translation is a promising way to enhance the reliability of legacy system software. However, C2Rust, an industrially developed translator, generates Rust code with unsafe features, undermining the translation's objective. While researchers have proposed techniques to remove unsafe features in C2Rust-generated code, these efforts have targeted only a limited subset of unsafe features. One important unsafe feature remaining unaddressed is a union, a type consisting of multiple fields sharing the same memory storage. Programmers often place a union with a tag in a struct to record the last-written field, but they can still access wrong fields. In contrast, Rust's tagged unions combine tags and unions at the language level, ensuring correct value access. In this work, we propose techniques to replace unions with tagged unions during C-to-Rust translation. We develop a static analysis that facilitates such replacement by identifying tag fields and the corresponding tag values. The analysis involves a must-points-to analysis computing struct field values and a heuristic interpreting these results. To enhance efficiency, we adopt intraprocedural function-wise analysis, allowing selective analysis of functions. Our evaluation on 36 real-world C programs shows that the proposed approach is (1) precise, identifying 74 tag fields with no false positives and only five false negatives, (2) mostly correct, with 17 out of 23 programs passing tests post-transformation, and (3) efficient, capable of analyzing and transforming 141k LOC in 4,910 seconds.},
 booktitle = {Proceedings of the 39th IEEE/ACM International Conference on Automated Software Engineering},
-pages = {40–52},
+pages = {40--52},
 numpages = {13},
 keywords = {rust, C, automatic translation, union, tagged union},
 location = {Sacramento, CA, USA},
