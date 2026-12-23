@@ -5,26 +5,6 @@ Table~\ref{table:effectiveness-safety} presents the translations of \approach wi
 
 \textbf{The number of raw pointer declarations/dereferences is reduced by \approach from $5294$/$2559$ in C to $651$/$1018$ in Rust} (Tables~\ref{table:subjects} and~\ref{table:effectiveness-safety}). Transpiler-based techniques and \saferrust, which builds on \ctorust output, produce drastically more raw pointer declarations/dereferences on overlapping projects. \approach translations also contain \textbf{fewer raw pointer declarations/dereferences} than the other LLM-based baselines, despite using the weaker \llmv model: $151$/$105$ versus $253$/$163$ for \ptrtrans on the $21$ subjects both translated, and $138$/$84$ versus $198$/$128$ for \evoc on the $18$ subjects both translated.
 
-\begin{figure*}[t]
-    \centering
-    \scriptsize 
-    \includegraphics[width=\linewidth]{Figures/merge-6-8.pdf}
-    \vspace{-8pt}
-    \caption{Comparison of (a) translation readability
-    and (b) $TSI \times Clippy_{flags}$ per KLoC of Rust code, i.e., flags per KLoC of C code}
-    \vspace{-10pt}
-    \label{fig:codeqq}
-\end{figure*}
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\linewidth]{Figures/comparison.pdf}
-    \vspace{-20pt}
-    \caption{Pairwise comparison of \approach with others concerning raised \texttt{\small{Clippy}} flags on projects both translated}
-    \vspace{-4pt}
-    \label{fig:clippy}
-\end{figure*}
-
 The original C code contains $440$ pointer-arithmetic instances across all 22 projects (Table~\ref{table:subjects}), and the translated Rust contains $302$ (column \emph{Pointer Arithmetic}, Table~\ref{table:effectiveness-safety}). \approach eliminates pointer arithmetic entirely in $6$ subjects (\emph{rgba}, \emph{grabc}, \emph{urlparser}, \emph{genann}, \emph{ht}, and \emph{zopfli}, with $99$ instances in C) and reduces it in $6$ others, e.g., from $136$ to $17$ in \emph{tulipindicator}. In $5$ subjects (\emph{buffer}, \emph{libopenaptx}, \emph{opl}, \emph{lodepng}, and \emph{mimalloc}), the translations contain more pointer arithmetic than the original C code. The remaining $5$ subjects have none in either.
 Our investigation shows the following two reasons for pointer arithmetic introduced during translation: (1) interacting with C libraries with no equivalence in Rust, e.g., operating system libraries, and (2) manipulating strings. Figure~\ref{code:safety} shows two examples. For \emph{bzip2}, the C program casts the opaque pointer \texttt{\small{BZFILE}} into structure type \texttt{\small{bzFile}}, and directly accesses its inner handle field, which is forbidden in Rust.
 The translation maintains a separate array \texttt{\small{bz_fp}} of file pointers and computes the correct \texttt{\small{FILE}} via an offset derived from the opaque pointer’s address. For \emph{libtree}, the C program checks whether the variable \texttt{\small{soname}} is a valid offset not equal to \texttt{\small{MAX_OFFSET_T}}, and whether the string at position \texttt{\small{soname_buf_offset}} in \texttt{\small{s->string_table.arr}} appears in the exclude list, storing the result in \texttt{\small{in_exclude_list}}.
@@ -37,16 +17,6 @@ computes the pointer to the start of the target string with \texttt{\small{.add(
 The translations of the other LLM-based baselines also contain more pointer arithmetic than those of \approach. On the subjects both translated, \ptrtrans translations contain $355$ instances, compared to $224$ in \approach, and \evoc translations contain $257$, compared to $207$.
 
 \approach generates \textbf{notably fewer unsafe constructs than transpiler-based approaches and \saferrust}. Compared to the other LLM-based baselines, the number of unsafe $\langle$lines, type casts, calls$\rangle$ in \approach is also lower: $\langle 2793, 284, 1403 \rangle$ versus $\langle 3183, 372, 1643 \rangle$ for \ptrtrans on the $21$ subjects both translated, and $\langle 2669, 258, 1348 \rangle$ versus $\langle 2874, 302, 1452 \rangle$ for \evoc on the $18$ subjects both translated.
-
-\begin{figure*}[t]
-    \centering
-    \scriptsize 
-    \includegraphics[width=\linewidth]{Figures/abbol.pdf}
-    \vspace{-0.2cm}
-    \caption{Ablation study removing the post-translation refactoring (\emph{no post refactor}) and adaptive ICL examples (\emph{no ICL examples}). Dimensions are: A=Ptr arithmetic, B=Ptr declaration, C=Ptr dereferences, D=Unsafe lines, E=Unsafe type cast, F=Unsafe calls}
-    \vspace{-16pt}
-    \label{fig:ablation}
-\end{figure*}
 
 Figure~\ref{fig:codeqq}a compares the readability of \approach translations with others on the overlapping projects. \textbf{\approach translations consistently score lower Halstead and higher SEI}, but their median cognitive complexity is higher than that of all baselines. Figure~\ref{fig:codeqq}b shows the TSI-normalized number of \texttt{\small{Clippy}} flags
 for \approach and baselines on projects both translated. Figure~\ref{fig:clippy} shows the pairwise comparison for each \texttt{\small{Clippy}} flag.  \textbf{\approach raises fewer flags per KLoC of C code than all baselines except \ptrtrans}, i.e., it better adheres to Rust's idiomatic patterns. \approach consistently raises fewer \texttt{\small{complexity}} and \texttt{\small{correctness}} flags. 
