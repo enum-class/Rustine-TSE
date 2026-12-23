@@ -24,10 +24,9 @@ Large units may exceed the context window, or the LLM may struggle to maintain a
 \subsection{Dependence Graph Construction}
 \label{subsec:analysis-decomposition}
 
-\approach performs a context-sensitive static analysis to construct a Dependence Graph (DG) for a C project by tracking caller-callee relationships, references to other types within structures, global state flows, and lifetime dependencies.
-It
-uses DG to (1) construct a project skeleton, (2) guide the translation order, and (3) provide a rich context to the LLM.
-DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge from node $u$ to node $v$ indicates that $u$ \emph{explicitly} uses $v$, through a use-def or caller-callee relationship. Cyclic DGs are inevitable in a large C codebase due to mutual recursion, forward declarations, and complex header inclusions. \approach finds strongly connected components using Tarjan's algorithm~\cite{tarjan1972depth} and collapses each into one \emph{super translation unit}, enabling the LLM to generate appropriate Rust constructs such as mutually recursive data structures. For large super translation units, \approach reconfigures a lower $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for involved methods to break them down, and re-evaluates dependencies.
+\approach employs a context-sensitive static analysis to construct a Dependence Graph (DG) for a C project by tracking caller-callee relationships, references to other types within structures, global state flows, and lifetime dependencies.
+It uses DG to (1) construct a project skeleton, (2) guide the translation order, and (3) provide a rich context to the LLM.
+DG reflects dependencies among functions, structs, unions, global variables, and type definitions/enums. An edge from node $u$ to node $v$ indicates that $u$ \emph{explicitly} uses $v$, through a use-def or caller-callee relationship. Cyclic DGs are inevitable due to mutual recursion, forward declarations, and complex header inclusions. \approach finds strongly connected components using Tarjan's algorithm~\cite{tarjan1972depth} and collapses each into one \emph{super translation unit}, enabling the LLM to generate proper Rust constructs such as mutually recursive data structures. For large super translation units, \approach lowers $\theta_{f}$ in Algorithm~\ref{alg:function-breakdown} for the involved methods, breaks them, and re-evaluates dependencies.
 
 \begin{figure*}
 \centering

@@ -15,13 +15,12 @@ where the C code uses \texttt{\small{realloc}} to double the capacity of a growi
 The \approach translation follows the same pattern but builds the \texttt{\small{Layout}} for \texttt{\small{std::alloc::realloc}} after doubling \texttt{\small{capacity}}, whereas \texttt{\small{realloc}} requires the layout of the existing allocation. It also reallocates a clone of the boxed buffer, not the buffer stored in \texttt{\small{v.p}}.
 \approach's automated debugging replaces the raw pointers and \texttt{\small{realloc}} with a \texttt{\small{Vec<T>}} in the struct layout, which removes the manual memory management. Its \texttt{\small{resize}} call sets the vector's length to the new capacity and fills the new slots with zeros, which C's \texttt{\small{realloc}} leaves uninitialized.
 
-
-
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{Figures/iclflow.pdf}
-  \caption{
-  The lifetime of translation units through rounds of re-prompting. Flow width is proportional to the fraction of translation units, and numbers are percentages of all units. Phases alternate between the general LLM ($A_{base}$ attempts) and the reasoning LLM with adaptive ICL ($A_{reason}$ attempts), three times each}
+  \vspace{-20pt}
+  \caption{The lifetime of translation units through rounds of re-prompting. Flow width is proportional to the fraction of translation units, and numbers are percentages of all units. Phases alternate between the general LLM ($A_{base}$ attempts) and the reasoning LLM with adaptive ICL ($A_{reason}$ attempts), three times each}
+  \vspace{-8pt}
   \label{fig:iclflow}
 \end{figure}
 
@@ -31,6 +30,6 @@ In Rust, locks acquired through \texttt{\small{Mutex::lock()}} are held until th
 \texttt{\small{process\_input}} keeps the guard of the global \texttt{\small{ROBOT}} while functions it calls later try to acquire the same lock.
 \approach's automated debugging drops the guard explicitly, which resolves the deadlock.
 
-\vspace{3pt}
+\vspace{4pt}
 \input{Listings/lock}
 

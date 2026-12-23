@@ -4,7 +4,7 @@
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.7\linewidth]{Figures/icl-distribution.pdf}
+  \includegraphics[width=0.6\linewidth]{Figures/icl-distribution.pdf}
   \vspace{-5pt}
   \caption{Distribution of error types requiring ICL examples}
   \vspace{-5pt}
@@ -14,7 +14,7 @@ To isolate the contributions of the post-translation refactoring and adaptive IC
 
 Removing post-translation refactoring \textbf{increases} pointer arithmetic, raw pointer declarations/dereferences, and unsafe $\langle$lines, type casts, calls$\rangle$ by $4.4\%$, $13.1\%$/$20.9\%$, and $\langle 15.2\%, 1.1\%, 18.1\% \rangle$ (Figure~\ref{fig:ablation}). \textbf{Removing adaptive ICL examples has a much larger effect}: the same metrics increase by $66.9\%$, $89.1\%$/$171.0\%$, and $\langle 101\%, 102\%, 104\% \rangle$, i.e., the number of unsafe constructs roughly doubles. This suggests that without targeted examples for persistent compilation errors, the LLM falls back to raw pointers and unsafe code to obtain compilable translations.
 
-\approach observed $81$ Rust errors\footnote{Out of about $500$ official Rust errors, many, e.g., those related to advanced generics, async usage, const generics, and procedural macro internals, do not appear when mechanistically translating from C to Rust.}. Simpler errors, e.g., missing imports,
+\approach observed $81$ Rust errors\footnote{Out of $500$ official Rust errors, many, e.g., those related to advanced generics, async usage, const generics, and procedural macro internals, do not appear when mechanistically translating from C to Rust.}. Simpler errors, e.g., missing imports,
 can be resolved by the general model through re-prompting. However, \textbf{$16$ errors were notably challenging, requiring the generation or retrieval of $39$ ICL examples}. Figure~\ref{fig:icl-distribution} shows the distribution and prevalence of these error types. E0277, E0599, and E0308 have deep issues in trait bounds or generic assumptions. Errors like E0499, E0502, E0503, E0507, E0597, and E0382 arise from Rust’s ownership and borrowing rules, and fixing them requires changing the control flow, shortening the borrow scopes, redesigning data access patterns, or introducing cloning/intermediate variables.
 
 Figure~\ref{fig:iclflow} shows how translation units progress through Algorithm~\ref{alg:main-loop}. The general model compiles $86.41\%$ of the units within its first $A_{base}$ attempts. In the next phase, the reasoning model with adaptive ICL examples compiles $4.53\%$, i.e., one third of the $13.59\%$ that remained. The alternating phases resolve the rest, and all units compile by the sixth phase, the last one that $A_{max}$ allows. Because the model and the prompt change together in this figure, it does not isolate the effect of adaptive ICL, which the ablation above measures.

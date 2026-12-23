@@ -22,21 +22,22 @@ The translations of the other LLM-based baselines also contain more pointer arit
     \centering
     \scriptsize 
     \includegraphics[width=\linewidth]{Figures/abbol.pdf}
-    \vspace{-0.2cm}
+    \vspace{-15pt}
     \caption{Ablation study removing the post-translation refactoring (\emph{no post refactor}) and adaptive ICL examples (\emph{no ICL examples}). Dimensions are: A=Ptr arithmetic, B=Ptr declaration, C=Ptr dereferences, D=Unsafe lines, E=Unsafe type cast, F=Unsafe calls}
     \vspace{-16pt}
     \label{fig:ablation}
 \end{figure*}
 
-Figure~\ref{fig:codeqq}a compares the readability of \approach translations with others on the overlapping projects. \textbf{\approach translations consistently score lower Halstead and higher SEI}, but their median cognitive complexity is higher than that of all baselines. Figure~\ref{fig:codeqq}b shows the TSI-normalized number of \texttt{\small{Clippy}} flags
+Figure~\ref{fig:codeqq}a compares the readability of \approach translations with that of others on the overlapping projects. \textbf{\approach translations consistently score lower on Halstead and higher on SEI}, but their median cognitive complexity is higher than that of all baselines. Figure~\ref{fig:codeqq}b shows the TSI-normalized number of \texttt{\small{Clippy}} flags
 for \approach and baselines on projects both translated. Figure~\ref{fig:clippy} shows the pairwise comparison for each \texttt{\small{Clippy}} flag.  \textbf{\approach raises fewer flags per KLoC of C code than all baselines except \ptrtrans}, i.e., it better adheres to Rust's idiomatic patterns. \approach consistently raises fewer \texttt{\small{complexity}} and \texttt{\small{correctness}} flags. 
 Transpiler-based approaches raised almost \emph{zero} \texttt{\small{perf}} warnings. Figure~\ref{fig:perf-example} shows one reason. The \ctorust translation copies the buffer by calling the C \texttt{\small{memcpy}} on raw pointers inside an \texttt{\small{unsafe}} function, and \texttt{\small{Clippy}} raises no \texttt{\small{perf}} warning for it. The \approach translation copies the buffer with a safe loop and no pointers, and \texttt{\small{Clippy}} suggests replacing the loop with \texttt{\small{copy_from_slice}}. 
 
 \begin{figure}[t]
     \centering
     \input{Listings/perf-warning-example}
+    \vspace{-5pt}
     \caption{A \texttt{\small{clippy::perf}} warning on the \approach translation of \emph{buffer}. The \ctorust translation calls \texttt{\small{memcpy}} and raises no such warning}
-    \vspace{-4pt}
+    \vspace{-8pt}
     \label{fig:perf-example}
 \end{figure}
 
