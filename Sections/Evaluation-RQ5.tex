@@ -4,7 +4,7 @@
 \textbf{Translating a subject with \approach costs $\$1.63$, on average}, ranging from $\$0.34$ to $\$7.99$. Automated debugging adds little to this cost, because the LLM attempts to fix only a few suspicious functions. In \emph{libtree}, for example, translation cost $\$3.10$ and debugging $\$0.10$ ($3\%$ of the total).
 \textbf{There is a significant correlation between the translation cost and project size} in C (Spearman's $\rho=0.91$, $p=4.94\times10^{-9}$) and Rust ($\rho=0.95$, $p=1.63\times10^{-12}$). Besides size, complex logic and specific program properties, e.g., heavy use of global variables or dependencies, contribute to translation cost.
 The translation process dominates the overall runtime, ranging from $3$ to $41$ minutes (average = $13$ minutes), and other steps take less than a few seconds.
-There is a \emph{strong correlation} between translation time and project size in C ($\rho=0.89$, $p=2.40\times10^{-8}$).
+Translation time \emph{strongly correlates} with project size in C ($\rho=0.89$, $p=2.40\times10^{-8}$).
 
 \begin{table*}[t]
     \footnotesize

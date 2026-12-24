@@ -1,7 +1,7 @@
-\IEEEraisesectionheading{\section{Introduction}\label{sec:introduction}}
+\section{Introduction}\label{sec:introduction}
 
 \IEEEPARstart{C}{'s} permissive memory model and lack of built-in safety mechanisms make it prone to memory safety vulnerabilities~\cite{Nagarakatte2009SoftBound,Michael2022MSWasm,Hathhorn2015UndefinedC,Necula2005CCured,Wallach2024MemorySafetyManifesto,Serebryany2023GWPASan,Bernhard2022xTag}. Rust offers strong memory safety guarantees, but manually migrating large C projects to idiomatic Rust is costly, time-consuming, and error-prone~\cite{Emre2021TranslatingSaferRust,Emre2023AliasingLimits,Li2025UserStudyC2Rust,Wu2025GenC2Rust,zhang2023ownership}. An automated translator for a C repository must decide which definitions to translate first, what context each function needs, and how to repair code that violates Rust's ownership and borrowing rules. Recent agentic approaches~\cite{ibrahimzada2026recodeagent} delegate these decisions, along with repository understanding and validation, to large language models (LLMs). This lets them translate across programming languages at the cost of additional inference and tool interactions. For a single language pair, program analysis can make some of these decisions, such as the translation order and the dependencies each function needs, before any model is called. This paper studies how far such analysis reduces the cost of repository-level C-to-Rust translation and how well the resulting translations preserve the behavior their tests check.
-Existing approaches~\cite{nitin2025c2saferrust,zhang2023ownership,shetty2024syzygy,cai2025rustmap,yang2024vert,Emre2021TranslatingSaferRust} leave three challenges open:
+Existing approaches~\cite{nitin2025c2saferrust,zhang2023ownership,shetty2024syzygy,cai2025rustmap,yang2024vert,Emre2021TranslatingSaferRust} face three challenges:
 
 \begin{figure*}[t]
     \centering
@@ -29,7 +29,7 @@ We repeated the comparison with \haiku at low reasoning effort for \approach and
 This paper makes the following contributions:
 \begin{itemize}[leftmargin=*]
     \item \approach~\cite{website}, a C-to-Rust translator that computes the translation order, project skeleton, and prompt context with program analysis, so that the LLM translates and repairs one unit at a time. Its two-tier prompting calls the reasoning model only for persistent errors. In our evaluation, the general model compiled $86.41\%$ of the translation units within its first eight attempts (\S\ref{subsec:rq-ablation}).
-    \item Adaptive ICL, which generates or retrieves an in-context example for each persistent Rust compiler error, indexed by its error code. On the $14$ subjects that contain pointer arithmetic in C and compile under both ablations, removing these examples roughly doubles the unsafe constructs in the translations (\S\ref{subsec:rq-ablation}).
+    \item Adaptive ICL, which generates or retrieves an in-context example for each persistent Rust compiler error, indexed by its error code. On the $14$ subjects that contain pointer arithmetic in C and compile under both ablations, removing these examples roughly doubles unsafe constructs (\S\ref{subsec:rq-ablation}).
     \item An evaluation that adds pointer arithmetic and three readability metrics to the usual safety counts and reports the coverage of the test suites used for validation (\S\ref{sec:evaluation}).
     \item Automated debugging that localizes the functions that may have caused each failing assertion and asks the reasoning model to repair them (\S\ref{subsec:debugging}).
 \end{itemize}
